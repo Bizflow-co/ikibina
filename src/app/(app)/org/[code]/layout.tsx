@@ -7,21 +7,26 @@ import { SignOutButton } from "@/components/SignOutButton";
 import { ToastProvider } from "@/components/Toast";
 import { en } from "@/messages/en";
 import { requireOrgAdmin } from "@/server/access";
+import { prisma } from "@/server/db";
 
 async function OrgSidebar({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
   const { user, organisation, membership } = await requireOrgAdmin(code);
   const base = `/org/${organisation.code}`;
+  const activeMembers = await prisma.membership.count({ where: { organisationId: organisation.id, status: "ACTIVE" } });
   return (
     <Sidebar
       contextLabel={en.nav.organisation}
       contextName={organisation.name}
       links={[
         { href: base, label: en.nav.overview, icon: "home", exact: true },
-        { href: `${base}/members`, label: en.nav.members, icon: "users" },
+        { href: `${base}/members`, label: en.nav.members, icon: "users", count: activeMembers },
         { href: `${base}/transactions`, label: en.nav.transactions, icon: "list" },
       ]}
-      accountLinks={[{ href: "/orgs", label: en.nav.groups, icon: "grid" }]}
+      accountLinks={[
+        { href: "/orgs", label: en.nav.groups, icon: "grid" },
+        { href: "/", label: en.nav.website, icon: "globe", exact: true },
+      ]}
       userName={user.name}
       roleLabel={en.orgs.roles[membership.role]}
       signOut={<SignOutButton />}

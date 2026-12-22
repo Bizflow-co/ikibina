@@ -1,6 +1,6 @@
 # Design direction
 
-`design/*.html` shows the layout: dark sidebar, white top bar, white cards with a coloured top edge, soft badges, Inter. Keep that layout, but use the deep teal palette below instead of the design's navy and blue.
+`design/*.html` shows the look: navy sidebar, blue accent, white top bar, white cards with a coloured top edge, soft badges, Inter. Keep that, layout and colours (decided again on 2026-12-22, after a short try with a teal palette).
 This file lists what to change so the real app looks professional and works on a 360px phone.
 If this file and a design page disagree, this file wins. `docs/RULES.md` wins over both for numbers and labels.
 
@@ -13,21 +13,11 @@ The design is built for desktop: a fixed 240px sidebar, 4-column card grids and 
 - Modals: under 640px they open as full-screen sheets with the Save button fixed at the bottom. Use the native `<dialog>` element, which handles focus and the Escape key.
 - Remove `white-space: nowrap` from buttons and labels: Kinyarwanda text is longer than English.
 
-## 2. Colour: deep teal palette, AA contrast (4.5:1 for normal text)
-Chosen to replace the design's navy and blue (2026-12-22). The values live in `globals.css`.
+## 2. Colour: the design's palette, with contrast fixes (WCAG AA, 4.5:1 for normal text)
+Values live in `globals.css`, named by role: `--color-sidebar` #0D1E35, `--color-primary` #1B5FE0 (links, active menu item),
+`--color-button` #0D1E35 (the design's dark main buttons), `--color-accent` #0891B2 (fills only), `--color-admin` #7C3AED.
 
-| Role | Variable | Value | Notes |
-|---|---|---|---|
-| Sidebar, hero | `--color-sidebar` | #0B2F2E | white text 14:1 |
-| Buttons, active menu item, links | `--color-primary` | #0F766E | white text 5.5:1 |
-| Page background | `--color-bg` | #F3F7F6 | |
-| Gold accent | `--color-accent` | #CA8A04 | fills and edges only, never text |
-| Super admin active item | `--color-admin` | #A16207 | white text 4.9:1 |
-| Money in / confirmed | `--color-money-in` | #047857 | |
-| Money out / danger | `--color-money-out` | #B91C1C | |
-| Pending | `--color-status-pending` | #B45309 | |
-
-The design's own palette also failed in these places; the fixes still apply:
+The design palette fails in several places. Same hues, darker shades for text:
 The design palette fails in several places. Same hues, darker shades for text:
 
 | Use | In the design | Ratio | Use instead | Ratio |
@@ -43,7 +33,14 @@ The bright shades (#059669, #D97706, #0891B2) stay for fills: card top borders, 
 
 Name colours by meaning in `globals.css`, not by hue: `--color-money-in`, `--color-money-out`, `--color-status-pending`, `--color-status-confirmed`, `--color-status-rejected`, `--color-status-reversed`, `--color-danger`. Components never use a raw hex value.
 
-**Light mode only.** The dark super admin page becomes light like the others, with gold only on the role label and the active menu item. One theme is less work and looks more consistent.
+**Light mode only.** The dark super admin page becomes light like the others, with purple only on the role label and the active menu item. One theme is less work and looks more consistent.
+
+## 2b. Motion
+Chosen on 2026-12-22: numbers count up on stat cards, charts grow in, cards and list rows fade up one after another,
+and the public page hero fades in with a gently floating dashboard drawing; sections appear on scroll.
+- Motion is decoration only. With `prefers-reduced-motion: reduce` everything is still (`globals.css`, `CountUp`, `Chart`, `Reveal`).
+- Content is never hidden without JavaScript: the server sends final numbers and visible sections.
+- The public page drawing shows grey bars, not figures (CLAUDE.md "Public page").
 
 ## 3. Type and numbers
 - Font: keep **Inter**, loaded with `next/font` (no request to Google from the browser, no layout jump).

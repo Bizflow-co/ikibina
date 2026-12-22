@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ClosedPeriodBadge, StatusBadge } from "@/components/Badge";
-import { FilterIcon } from "@/components/icons";
+import { BankIcon, BoltIcon, ClockIcon, CoinsIcon, FilterIcon, ReceiptIcon, TrendIcon } from "@/components/icons";
 import { PageHeader } from "@/components/PageHeader";
 import { StatCard, StatGrid } from "@/components/StatCard";
 import ui from "@/components/ui.module.css";
 import { direction, displayState } from "@/lib/money";
-import { formatDate, formatRWF, formatSignedRWF, periodLabel } from "@/lib/format";
+import { formatDate, formatSignedRWF, periodLabel } from "@/lib/format";
 import { en } from "@/messages/en";
 import { requireOrgAdmin } from "@/server/access";
 import {
@@ -51,17 +51,19 @@ async function Totals({ code }: { code: string }) {
   return (
     <section aria-label={t.totals.heading}>
       <h2 className="visually-hidden">{t.totals.heading}</h2>
-      <StatGrid>
-        <StatCard label={t.totals.DEPOSIT} value={formatRWF(totals.DEPOSIT)} sub={data.cycleName} accent="green" />
-        <StatCard label={t.totals.LOAN} value={formatRWF(totals.LOAN)} accent="red" />
-        <StatCard label={t.totals.REPAYMENT} value={formatRWF(totals.REPAYMENT)} accent="primary" />
-        <StatCard label={t.totals.AMANDE} value={formatRWF(totals.AMANDE)} accent="amber" />
-        <StatCard label={t.totals.BANK_CHARGE} value={formatRWF(totals.BANK_CHARGE)} accent="gold" />
+      <StatGrid columns={3}>
+        <StatCard label={t.totals.DEPOSIT} amount={totals.DEPOSIT} sub={data.cycleName} accent="primary" icon={<CoinsIcon />} index={0} />
+        <StatCard label={t.totals.LOAN} amount={totals.LOAN} accent="red" icon={<BankIcon />} index={1} />
+        <StatCard label={t.totals.REPAYMENT} amount={totals.REPAYMENT} accent="green" icon={<TrendIcon />} index={2} />
+        <StatCard label={t.totals.AMANDE} amount={totals.AMANDE} accent="amber" icon={<BoltIcon />} index={3} />
+        <StatCard label={t.totals.BANK_CHARGE} amount={totals.BANK_CHARGE} accent="gold" icon={<ReceiptIcon />} index={4} />
         <StatCard
           label={t.totals.pending}
-          value={formatRWF(pending.amount)}
+          amount={pending.amount}
           sub={t.totals.pendingSub(pending.count)}
-          accent="amber"
+          accent="purple"
+          icon={<ClockIcon />}
+          index={5}
         />
       </StatGrid>
     </section>

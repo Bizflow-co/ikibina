@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { en } from "@/messages/en";
 import { initials } from "@/lib/format";
-import { BankIcon, ChartIcon, CloseIcon, GridIcon, HomeIcon, ListIcon, MenuIcon, SettingsIcon, UsersIcon } from "./icons";
+import { BankIcon, ChartIcon, CloseIcon, CoinsIcon, GlobeIcon, GridIcon, HomeIcon, ListIcon, MenuIcon, SettingsIcon, UsersIcon } from "./icons";
 import styles from "./Sidebar.module.css";
 
 const t = en.nav;
@@ -20,6 +20,8 @@ const ICONS = {
   bank: BankIcon,
   chart: ChartIcon,
   settings: SettingsIcon,
+  coins: CoinsIcon,
+  globe: GlobeIcon,
 };
 
 export interface SidebarLink {
@@ -28,6 +30,8 @@ export interface SidebarLink {
   icon: keyof typeof ICONS;
   /** Active only on this exact address, not on the pages under it. */
   exact?: boolean;
+  /** A small number after the label, for example how many members. */
+  count?: number;
 }
 
 export function Sidebar({
@@ -49,7 +53,7 @@ export function Sidebar({
   roleLabel: string;
   /** The sign out form, rendered on the server. */
   signOut: React.ReactNode;
-  /** Gold marks the super admin area (docs/DESIGN.md §2). */
+  /** Purple marks the super admin area (docs/DESIGN.md §2). */
   accent?: "group" | "admin";
 }) {
   const pathname = usePathname();
@@ -72,7 +76,7 @@ export function Sidebar({
   const isActive = (href: string, exact?: boolean) =>
     exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
 
-  const renderLink = ({ href, label, icon, exact }: SidebarLink) => {
+  const renderLink = ({ href, label, icon, exact, count }: SidebarLink) => {
     const Icon = ICONS[icon];
     const active = isActive(href, exact);
     return (
@@ -84,6 +88,7 @@ export function Sidebar({
       >
         <Icon />
         {label}
+        {count !== undefined && <span className={styles.count}>{count}</span>}
       </Link>
     );
   };

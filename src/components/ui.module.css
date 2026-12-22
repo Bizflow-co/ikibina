@@ -22,12 +22,30 @@
 }
 
 .primary {
-  background: var(--color-primary);
+  background: var(--color-button);
   color: var(--color-on-dark);
 }
 
 .primary:hover:not(:disabled) {
+  background: var(--color-button-hover);
+}
+
+.blue {
+  background: var(--color-primary);
+  color: var(--color-on-dark);
+}
+
+.blue:hover:not(:disabled) {
   background: var(--color-primary-dark);
+}
+
+.green {
+  background: var(--color-money-in);
+  color: var(--color-on-dark);
+}
+
+.green:hover:not(:disabled) {
+  background: var(--color-money-in-dark);
 }
 
 .secondary {

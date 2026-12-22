@@ -50,3 +50,26 @@ export function pendingSummary(records: readonly LedgerRecord[]): { count: numbe
   const pending = records.filter((r) => r.status === "PENDING");
   return { count: pending.length, amount: sumRwf(pending.map((r) => r.amount), "pending") };
 }
+
+/**
+ * Counted amounts of one type, added up per key (a period id or a member id), for
+ * charts and member lists. Every key asked for is in the result, 0 when nothing counts.
+ */
+export function countedTotalsBy<K>(
+  records: readonly (LedgerRecord & { key: K | null })[],
+  type: LedgerType,
+  keys: readonly K[],
+): Map<K, number> {
+  const out = new Map<K, number>(keys.map((k) => [k, 0]));
+  for (const k of keys) {
+    const amounts = records.filter((r) => r.key === k && r.type === type && isCounted(r)).map((r) => r.amount);
+    out.set(k, sumRwf(amounts, type));
+  }
+  return out;
+}
+
+/** A part of a total as a whole percent (0 to 100), rounded down. 0 when the total is 0. */
+export function wholePercent(part: number, total: number): number {
+  if (total <= 0 || part <= 0) return 0;
+  return Math.min(100, Math.floor((part * 100) / total));
+}

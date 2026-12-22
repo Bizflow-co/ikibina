@@ -20,6 +20,7 @@ async function AdminSidebar() {
         { href: "/admin/plans", label: t.nav.plans, icon: "bank" },
         { href: "/admin/activity", label: t.nav.activity, icon: "list" },
       ]}
+      accountLinks={[{ href: "/", label: en.nav.website, icon: "globe", exact: true }]}
       userName={user.name}
       roleLabel={t.role}
       signOut={<SignOutButton />}

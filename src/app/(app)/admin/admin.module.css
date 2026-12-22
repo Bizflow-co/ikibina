@@ -112,19 +112,53 @@
   }
 }
 
-.cards {
-  display: grid;
-  grid-template-columns: 1fr;
+.planSelect {
+  min-width: 140px;
+}
+
+.feed {
+  list-style: none;
+}
+
+.feedItem {
+  display: flex;
+  align-items: flex-start;
   gap: var(--space-3);
-  margin-bottom: var(--space-6);
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.feedItem:last-child {
+  border-bottom: none;
 }
 
 @media (min-width: 640px) {
-  .cards {
-    grid-template-columns: repeat(3, 1fr);
+  .feedItem {
+    padding: var(--space-4) var(--space-6);
   }
 }
 
-.planSelect {
-  min-width: 140px;
+.feedIcon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-control);
+  background: var(--color-admin-soft);
+  color: var(--color-admin-ink);
+}
+
+.feedText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.feedDate {
+  font-size: 14px;
+  color: var(--color-muted);
+  white-space: nowrap;
 }

@@ -1,57 +1,115 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import Link from "next/link";
+import type { CSSProperties } from "react";
 import { Badge } from "@/components/Badge";
-import { LockIcon } from "@/components/icons";
+import { Chart } from "@/components/Chart";
+import { BuildingIcon, ClockIcon, CoinsIcon, LockIcon, UsersIcon } from "@/components/icons";
 import { PageHeader } from "@/components/PageHeader";
-import { StatCard } from "@/components/StatCard";
+import { Panel, PanelRow } from "@/components/Panel";
+import { StatCard, StatGrid } from "@/components/StatCard";
 import ui from "@/components/ui.module.css";
 import { formatDate, formatRWF } from "@/lib/format";
 import { sumRwf } from "@/lib/money";
 import { en } from "@/messages/en";
-import { listGroups, listPlans } from "@/server/queries/admin";
+import { listActivity, listGroups, listPlans } from "@/server/queries/admin";
 import { GroupPlanSelect, RegisterGroupButton } from "./admin-forms";
 import styles from "./admin.module.css";
 
 export const metadata: Metadata = { title: en.superAdmin.overviewTitle };
 
 const t = en.superAdmin;
+const d = en.dashboard.admin;
 
 async function Overview() {
   // listGroups and listPlans both check requireSuperAdmin.
-  const [groups, plans] = await Promise.all([listGroups(), listPlans()]);
+  const [groups, plans, activity] = await Promise.all([listGroups(), listPlans(), listActivity(6)]);
   const activeGroups = groups.filter((g) => g.status === "ACTIVE").length;
   const offered = plans.filter((p) => p.active).map((p) => ({ id: p.id, name: p.name, maxMembers: p.maxMembers }));
 
   return (
     <>
       <PageHeader title={t.overviewTitle} actions={<RegisterGroupButton plans={offered} />} />
-      <p className={styles.scope}>
+      <p className={`${styles.scope} rise`}>
         <LockIcon />
         <span>{t.scope}</span>
       </p>
 
-      <div className={styles.cards}>
+      <StatGrid columns={3}>
         <StatCard
           label={t.cards.groups}
-          value={String(groups.length)}
+          amount={groups.length}
+          format="number"
           sub={t.cards.groupsSub(activeGroups, groups.length - activeGroups)}
-          accent="primary"
+          accent="purple"
+          icon={<BuildingIcon />}
+          index={0}
         />
         <StatCard
           label={t.cards.members}
-          value={String(groups.reduce((n, g) => n + g.activeMembers, 0))}
+          amount={groups.reduce((n, g) => n + g.activeMembers, 0)}
+          format="number"
           sub={t.cards.membersSub}
-          accent="gold"
+          accent="primary"
+          icon={<UsersIcon />}
+          index={1}
         />
         <StatCard
           label={t.cards.savings}
-          value={formatRWF(sumRwf(groups.map((g) => g.savingsHeld), "savings held"))}
+          amount={sumRwf(groups.map((g) => g.savingsHeld), "savings held")}
           sub={t.cards.savingsSub}
           accent="green"
+          icon={<CoinsIcon />}
+          index={2}
         />
-      </div>
+      </StatGrid>
 
-      <section className={styles.tableCard} aria-labelledby="groups-heading">
+      <PanelRow>
+        <Panel title={d.chart.title} sub={d.chart.sub} index={2}>
+          {groups.length === 0 ? (
+            <p className={ui.empty}>{t.empty}</p>
+          ) : (
+            <Chart
+              kind="bar"
+              title={d.chart.title}
+              labels={groups.map((g) => g.name)}
+              series={[{ label: d.chart.series, data: groups.map((g) => g.savingsHeld), color: "primary" }]}
+              height={300}
+            />
+          )}
+        </Panel>
+        <Panel
+          title={d.activity}
+          flush
+          index={3}
+          action={
+            <Link href="/admin/activity" className={`${ui.button} ${ui.secondary}`}>
+              {d.viewAll}
+            </Link>
+          }
+        >
+          {activity.length === 0 ? (
+            <p className={ui.empty}>{t.activity.empty}</p>
+          ) : (
+            <ul className={styles.feed}>
+              {activity.map((a, i) => (
+                <li key={a.id} className={`${styles.feedItem} rise`} style={{ "--i": i + 3 } as CSSProperties}>
+                  <span className={styles.feedIcon}>
+                    <ClockIcon />
+                  </span>
+                  <span className={styles.feedText}>
+                    <span className={styles.name}>{t.activity.actions[a.action]}</span>
+                    <span className={styles.sub}>{a.groupName ?? t.activity.platform}</span>
+                  </span>
+                  <span className={styles.feedDate}>{formatDate(a.createdAt)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+      </PanelRow>
+
+      <section className={`${styles.tableCard} rise`} style={{ "--i": 4 } as CSSProperties} aria-labelledby="groups-heading">
         <h2 id="groups-heading" className={styles.tableHead}>
           {t.table.caption}
         </h2>

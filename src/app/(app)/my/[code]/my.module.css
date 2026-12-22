@@ -1,0 +1,56 @@
+/* The design's dark welcome banner, with a slow shine moving across it. */
+.banner {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+  padding: var(--space-6);
+  border-radius: var(--radius-sheet);
+  background: var(--gradient-banner);
+  color: var(--color-on-dark);
+}
+
+.banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 85% 50%, rgb(8 145 178 / 0.35), transparent 55%);
+  animation: glow 6s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.banner > * {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes glow {
+  from {
+    opacity: 0.5;
+    transform: translateX(8%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-4%);
+  }
+}
+
+@media (min-width: 640px) {
+  .banner {
+    padding: var(--space-8);
+  }
+}
+
+.greeting {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.intro {
+  color: var(--color-on-dark-muted);
+}

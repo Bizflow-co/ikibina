@@ -164,7 +164,32 @@
   background: var(--color-primary);
   color: var(--color-on-dark);
   font-weight: 600;
-  box-shadow: inset 3px 0 0 var(--color-accent);
+  box-shadow: 0 6px 16px rgb(27 95 224 / 0.35);
+}
+
+.link {
+  transition: background-color 150ms, color 150ms, transform 150ms;
+}
+
+.link:not(.active):hover {
+  transform: translateX(2px);
+}
+
+/* Small count next to a menu item, for example the number of members. */
+.count {
+  margin-left: auto;
+  min-width: 24px;
+  padding: 0 var(--space-2);
+  border-radius: 999px;
+  background: var(--color-on-dark-line);
+  color: var(--color-on-dark);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.active .count {
+  background: rgb(255 255 255 / 0.22);
 }
 
 .bottom {
@@ -193,8 +218,8 @@
   font-weight: 600;
 }
 
-/* Super admin: a gold active item, so the two areas never look alike. */
+/* Super admin: purple on the active item only (docs/DESIGN.md §2). */
 .admin .link.active {
-  background: var(--color-admin);
-  box-shadow: inset 3px 0 0 var(--color-on-dark);
+  background: linear-gradient(90deg, var(--color-admin), var(--color-primary));
+  box-shadow: 0 6px 16px rgb(124 58 237 / 0.35);
 }

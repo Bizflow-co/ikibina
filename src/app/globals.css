@@ -1,48 +1,55 @@
 /* Design colours and tokens. Components use these names, never a raw hex value.
    Text shades are darkened for contrast (docs/DESIGN.md §2). Light mode only. */
 :root {
-  /* Brand: deep teal with a gold accent. Every text pair passes 4.5:1. */
-  --color-sidebar: #0b2f2e;
-  --color-sidebar-2: #134e4a;
-  --color-primary: #0f766e;
-  --color-primary-dark: #115e59;
-  --color-primary-soft: #e6f4f1;
-  --color-accent: #ca8a04; /* fills and edges only, never text */
-  --color-accent-soft: #fef6dc;
-  --color-admin: #a16207; /* super admin active item */
-  --color-admin-soft: #fdf6e3;
-  --color-admin-border: #f1dca7;
-  --color-admin-ink: #713f12;
-  --gradient-brand: linear-gradient(135deg, #0f766e, #134e4a);
-  --gradient-hero: linear-gradient(150deg, #0b2f2e 0%, #134e4a 60%, #0f766e 140%);
-  --color-footer: #072221;
+  /* Brand: the design's navy and blue (design/*.html). Text shades darkened for
+     contrast (docs/DESIGN.md §2). */
+  --color-sidebar: #0d1e35;
+  --color-sidebar-2: #16335c;
+  --color-primary: #1b5fe0;
+  --color-primary-dark: #164fc0;
+  --color-primary-soft: #ebf2ff;
+  --color-button: #0d1e35; /* the design's dark main buttons */
+  --color-button-hover: #16335c;
+  --color-accent: #0891b2; /* teal: fills and edges only, never text */
+  --color-accent-soft: #e0f5fa;
+  --color-admin: #7c3aed; /* super admin active item */
+  --color-admin-soft: #f5f3ff;
+  --color-admin-border: #ddd6fe;
+  --color-admin-ink: #4c1d95;
+  --gradient-brand: linear-gradient(135deg, #1b5fe0, #0891b2);
+  --gradient-hero: linear-gradient(150deg, #0d1e35 0%, #16335c 60%, #1b5fe0 140%);
+  --gradient-banner: linear-gradient(120deg, #0d1e35 0%, #16335c 70%, #1b5fe0 160%);
+  --color-footer: #08142a;
 
   /* Surfaces and text */
-  --color-bg: #f3f7f6;
+  --color-bg: #f0f4fa;
   --color-surface: #ffffff;
-  --color-surface-muted: #f8fbfa;
-  --color-border: #d6e3e0;
-  --color-text: #102a28;
-  --color-muted: #566866;
+  --color-surface-muted: #fafbfd;
+  --color-border: #dde4ef;
+  --color-text: #0d1e35;
+  --color-muted: #64748b;
   --color-on-dark: #ffffff;
-  --color-on-dark-muted: rgb(255 255 255 / 0.78);
+  --color-on-dark-muted: rgb(255 255 255 / 0.75);
   --color-on-dark-line: rgb(255 255 255 / 0.1);
   --color-on-dark-hover: rgb(255 255 255 / 0.08);
-  --color-overlay: rgb(7 34 33 / 0.55);
+  --color-overlay: rgb(13 30 53 / 0.5);
 
   /* Meaning */
   --color-money-in: #047857;
-  --color-money-out: #b91c1c;
+  --color-money-out: #dc2626;
   --color-status-pending: #b45309;
   --color-status-confirmed: #047857;
-  --color-status-rejected: #b91c1c;
-  --color-status-reversed: #566866;
-  --color-danger: #b91c1c;
+  --color-status-rejected: #dc2626;
+  --color-status-reversed: #64748b;
+  --color-danger: #dc2626;
   --color-danger-bg: #fef2f2;
   --color-success-fill: #059669;
+  --color-success-soft: #dcfce7;
+  --color-money-in-dark: #065f46;
   --color-pending-fill: #d97706;
   --color-pending-bg: #fffbeb;
   --color-pending-border: #fcd34d;
+  --color-purple-fill: #7c3aed;
 
   /* Soft badges: background and text */
   --badge-pending-bg: #fef3c7;
@@ -51,8 +58,8 @@
   --badge-confirmed-ink: #166534;
   --badge-rejected-bg: #fee2e2;
   --badge-rejected-ink: #991b1b;
-  --badge-neutral-bg: #edf2f1;
-  --badge-neutral-ink: #44524f;
+  --badge-neutral-bg: #f1f5f9;
+  --badge-neutral-ink: #475569;
 
   /* Spacing */
   --space-1: 4px;
@@ -67,8 +74,9 @@
   --radius-control: 8px;
   --radius-card: 12px;
   --radius-sheet: 16px;
-  --shadow-raised: 0 12px 32px rgb(7 34 33 / 0.18);
-  --shadow-card: 0 1px 2px rgb(7 34 33 / 0.05);
+  --shadow-raised: 0 12px 32px rgb(13 30 53 / 0.18);
+  --shadow-card: 0 1px 3px rgb(13 30 53 / 0.06);
+  --shadow-hover: 0 8px 24px rgb(13 30 53 / 0.1);
 
   --tap-min: 44px;
   --font-sans: var(--font-inter), system-ui, sans-serif;
@@ -129,11 +137,41 @@ textarea {
   white-space: nowrap;
 }
 
+/* Entrance motion. Add class "rise" and style={{ "--i": n }} to stagger items. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.rise {
+  animation: rise 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+/* Motion is decoration only: people who ask for less motion get none. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

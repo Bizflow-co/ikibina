@@ -48,3 +48,8 @@ export function parseAmount(raw: string): number | null {
   const value = Number(compact);
   return Number.isSafeInteger(value) ? value : null;
 }
+
+/** "Dec", for chart axes. */
+export function periodShort(period: { month: number }): string {
+  return MONTHS[period.month - 1] ?? "";
+}

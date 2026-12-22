@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { direction, displayState, isCounted, pendingSummary, totalsByType, type LedgerRecord } from "./ledger";
+import { countedTotalsBy, wholePercent, direction, displayState, isCounted, pendingSummary, totalsByType, type LedgerRecord } from "./ledger";
 
 const rec = (over: Partial<LedgerRecord>): LedgerRecord => ({
   type: "DEPOSIT",
@@ -55,5 +55,54 @@ describe("totals", () => {
     expect(direction("LOAN")).toBe("out");
     expect(direction("BANK_CHARGE")).toBe("out");
     expect(direction("PAYOUT")).toBe("out");
+  });
+});
+
+describe("countedTotalsBy", () => {
+  const rec = (key: string | null, type: LedgerRecord["type"], amount: number, extra: Partial<LedgerRecord> = {}) => ({
+    key,
+    type,
+    amount,
+    status: "CONFIRMED" as const,
+    reversesId: null,
+    isReversed: false,
+    ...extra,
+  });
+
+  it("adds counted records of one type for each key", () => {
+    const records = [
+      rec("p1", "DEPOSIT", 50_000),
+      rec("p1", "DEPOSIT", 40_000),
+      rec("p2", "DEPOSIT", 30_000),
+      rec("p1", "LOAN", 900_000),
+    ];
+    const out = countedTotalsBy(records, "DEPOSIT", ["p1", "p2", "p3"]);
+    expect([...out]).toEqual([
+      ["p1", 90_000],
+      ["p2", 30_000],
+      ["p3", 0],
+    ]);
+  });
+
+  it("leaves out pending, rejected, reversed records and reversals", () => {
+    const records = [
+      rec("m1", "DEPOSIT", 50_000),
+      rec("m1", "DEPOSIT", 10_000, { status: "PENDING" }),
+      rec("m1", "DEPOSIT", 20_000, { status: "REJECTED" }),
+      rec("m1", "DEPOSIT", 30_000, { isReversed: true }),
+      rec("m1", "DEPOSIT", 30_000, { reversesId: "x" }),
+      rec(null, "DEPOSIT", 99_000),
+    ];
+    expect(countedTotalsBy(records, "DEPOSIT", ["m1"]).get("m1")).toBe(50_000);
+  });
+});
+
+describe("wholePercent", () => {
+  it("rounds down and stays between 0 and 100", () => {
+    expect(wholePercent(1, 3)).toBe(33);
+    expect(wholePercent(2, 3)).toBe(66);
+    expect(wholePercent(5, 5)).toBe(100);
+    expect(wholePercent(0, 5)).toBe(0);
+    expect(wholePercent(5, 0)).toBe(0);
   });
 });
