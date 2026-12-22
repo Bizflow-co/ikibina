@@ -1,0 +1,11 @@
+// Database schema for Ikibina.com.
+// The tables are designed in step 3. Money is always Int (whole RWF), never Float.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}

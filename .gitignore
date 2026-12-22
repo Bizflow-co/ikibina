@@ -44,3 +44,9 @@ next-env.d.ts
 /reference/
 /design-export/
 .env
+
+# env files: keep the example
+!.env.example
+
+# Prisma generated client
+/src/generated/prisma
