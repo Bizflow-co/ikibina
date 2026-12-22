@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import styles from "./app.module.css";
 
+// Signed-in pages. Each area (/org, /my, /orgs, /admin) sets its own frame.
 export default function AppLayout({ children }: { children: ReactNode }) {
-  return <main className={styles.page}>{children}</main>;
+  return <>{children}</>;
 }

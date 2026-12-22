@@ -22,6 +22,11 @@ export function Placeholder({ heading, userName, children }: { heading: string; 
   );
 }
 
+/** The narrow frame used by /orgs, /admin and /my until their real layouts. */
+export function NarrowPage({ children }: { children: ReactNode }) {
+  return <main className={styles.page}>{children}</main>;
+}
+
 export function PageSkeleton() {
   return <div className={styles.skeleton} aria-label={en.common.loading} />;
 }

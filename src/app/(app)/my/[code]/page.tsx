@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { en } from "@/messages/en";
 import { requireMembership } from "@/server/access";
-import { PageSkeleton, Placeholder } from "../../placeholder";
+import { NarrowPage, PageSkeleton, Placeholder } from "../../placeholder";
 
 async function MyBody({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
@@ -12,8 +12,10 @@ async function MyBody({ params }: { params: Promise<{ code: string }> }) {
 
 export default function MyPage({ params }: PageProps<"/my/[code]">) {
   return (
-    <Suspense fallback={<PageSkeleton />}>
-      <MyBody params={params} />
-    </Suspense>
+    <NarrowPage>
+      <Suspense fallback={<PageSkeleton />}>
+        <MyBody params={params} />
+      </Suspense>
+    </NarrowPage>
   );
 }

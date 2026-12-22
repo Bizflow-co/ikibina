@@ -7,7 +7,7 @@ import { en } from "@/messages/en";
 import { isOrgAdmin } from "@/server/access-policy";
 import { listMyMemberships, requireUser } from "@/server/access";
 import styles from "../app.module.css";
-import { PageSkeleton } from "../placeholder";
+import { NarrowPage, PageSkeleton } from "../placeholder";
 
 export const metadata: Metadata = { title: en.orgs.pageTitle };
 
@@ -41,7 +41,7 @@ async function GroupList() {
 
 export default function OrgsPage() {
   return (
-    <>
+    <NarrowPage>
       <div className={styles.top}>
         <h1 className={styles.heading}>{t.heading}</h1>
         <SignOutButton />
@@ -49,6 +49,6 @@ export default function OrgsPage() {
       <Suspense fallback={<PageSkeleton />}>
         <GroupList />
       </Suspense>
-    </>
+    </NarrowPage>
   );
 }

@@ -1,0 +1,239 @@
+.block {
+  margin-bottom: var(--space-6);
+}
+
+/* Filters fold into a "Filters" panel on phones; always open from 1024px. */
+.filters {
+  margin-bottom: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+
+.filtersSummary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-min);
+  padding: 0 var(--space-4);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filterForm {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+@media (min-width: 640px) {
+  .filterForm {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .searchField {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .filterForm {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 1280px) {
+  .filterForm {
+    grid-template-columns: 2fr repeat(5, 1fr);
+  }
+
+  .searchField {
+    grid-column: auto;
+  }
+}
+
+.filterButtons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2);
+  grid-column: 1 / -1;
+}
+
+.tableCard {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+.tableHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tableTitle {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.count,
+.muted {
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th {
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-muted);
+  border-bottom: 1px solid var(--color-border);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  color: var(--color-muted);
+}
+
+.table td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-bg);
+  vertical-align: middle;
+}
+
+.table tbody tr:hover {
+  background: var(--color-surface-muted);
+}
+
+.num {
+  text-align: right;
+}
+
+.rowLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  font-weight: 600;
+}
+
+.member {
+  font-weight: 500;
+}
+
+/* Under 640px each row becomes a card (docs/DESIGN.md §1). */
+@media (max-width: 639px) {
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .table,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+  }
+
+  .table tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .table td {
+    padding: 0;
+    border: none;
+  }
+
+  /* First line: type and member, amount. Second line: date and period, status. */
+  .table td:nth-child(2) {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .table td:nth-child(3) {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .table td:nth-child(5) {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+  }
+  .table td:nth-child(1) {
+    grid-column: 1;
+    grid-row: 3;
+    font-size: 14px;
+    color: var(--color-muted);
+  }
+  .table td:nth-child(4) {
+    grid-column: 1;
+    grid-row: 4;
+    font-size: 14px;
+    color: var(--color-muted);
+  }
+  .table td:nth-child(6) {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    justify-self: end;
+  }
+
+  .rowLink {
+    min-height: 32px;
+  }
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.detailAmount {
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+@media (min-width: 480px) {
+  .facts {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.facts dt {
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.facts dd {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}

@@ -46,6 +46,10 @@ Repayments already include interest, so do not add interest again. A profit payo
 - **Negative net profit.** If net profit is below zero, the app does not split it. It shows an error and an admin decides by hand.
 - **Opening cash.** The cash balance starts from an opening cash amount (for example, cash carried over from the last cycle). It is 0 unless the group enters one.
 - **Negative interest.** When the base is 0 or less, interest is 0. Excel sometimes charges a fraction of a franc below zero; the app does not.
+- **Who confirms.** Only the Treasurer confirms or rejects a pending record.
+- **Records by admins.** A record the Treasurer makes counts at once (confirmed). A record by anyone else, the Chairman included, waits as pending for the Treasurer. A saving a member records is always pending.
+- **Reversing.** The Chairman or the Treasurer may reverse a confirmed record, with a written reason saved in the audit log. The reversal goes in the same period as the record, so that period must be open.
+- **Counted records.** Totals count only confirmed records that are not a reversal and have not been reversed.
 
 ## Test numbers
 `src/lib/money` must give exactly these. Inputs are in the Excel file: deposits in sheet "BGI STATUS SUMMARY",

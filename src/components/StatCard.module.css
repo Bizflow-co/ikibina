@@ -1,0 +1,77 @@
+/* 1 column under 480px, 2 from 480px, 3 from 1024px, 6 at 1280px (docs/DESIGN.md §1). */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+@media (min-width: 480px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 1280px) {
+  .grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+.card {
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+}
+
+.blue::before {
+  background: var(--color-blue);
+}
+.green::before {
+  background: #059669;
+}
+.amber::before {
+  background: #d97706;
+}
+.teal::before {
+  background: var(--color-teal-fill);
+}
+.red::before {
+  background: var(--color-danger);
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.value {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  margin-top: var(--space-1);
+  overflow-wrap: anywhere;
+}
+
+.sub {
+  font-size: 13px;
+  color: var(--color-muted);
+  margin-top: var(--space-1);
+}
