@@ -72,3 +72,9 @@
   background: var(--color-border);
   opacity: 0.5;
 }
+
+.topActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

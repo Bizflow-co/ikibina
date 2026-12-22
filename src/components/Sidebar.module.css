@@ -190,3 +190,8 @@
   font-size: 14px;
   font-weight: 600;
 }
+
+/* Super admin: purple only on the active item (docs/DESIGN.md §2). */
+.purple .link.active {
+  background: var(--color-purple);
+}

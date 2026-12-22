@@ -6,28 +6,54 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { en } from "@/messages/en";
 import { initials } from "@/lib/format";
-import { CloseIcon, GridIcon, HomeIcon, ListIcon, MenuIcon, UsersIcon } from "./icons";
+import { BankIcon, ChartIcon, CloseIcon, GridIcon, HomeIcon, ListIcon, MenuIcon, SettingsIcon, UsersIcon } from "./icons";
 import styles from "./Sidebar.module.css";
 
 const t = en.nav;
 
+/** Icons are named, because a server component cannot pass a component to a client one. */
+const ICONS = {
+  home: HomeIcon,
+  users: UsersIcon,
+  list: ListIcon,
+  grid: GridIcon,
+  bank: BankIcon,
+  chart: ChartIcon,
+  settings: SettingsIcon,
+};
+
+export interface SidebarLink {
+  href: string;
+  label: string;
+  icon: keyof typeof ICONS;
+  /** Active only on this exact address, not on the pages under it. */
+  exact?: boolean;
+}
+
 export function Sidebar({
-  code,
-  orgName,
+  contextLabel,
+  contextName,
+  links,
+  accountLinks = [],
   userName,
   roleLabel,
   signOut,
+  accent = "blue",
 }: {
-  code: string;
-  orgName: string;
+  /** Small label above the name, for example "Group". */
+  contextLabel: string;
+  contextName: string;
+  links: SidebarLink[];
+  accountLinks?: SidebarLink[];
   userName: string;
   roleLabel: string;
   /** The sign out form, rendered on the server. */
   signOut: React.ReactNode;
+  /** Purple marks the super admin area (docs/DESIGN.md §2). */
+  accent?: "blue" | "purple";
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const base = `/org/${code}`;
 
   // Close the drawer after moving to another page.
   const [lastPath, setLastPath] = useState(pathname);
@@ -43,14 +69,24 @@ export function Sidebar({
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const links = [
-    { href: base, label: t.overview, icon: HomeIcon, exact: true },
-    { href: `${base}/members`, label: t.members, icon: UsersIcon },
-    { href: `${base}/transactions`, label: t.transactions, icon: ListIcon },
-  ];
-
   const isActive = (href: string, exact?: boolean) =>
     exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+
+  const renderLink = ({ href, label, icon, exact }: SidebarLink) => {
+    const Icon = ICONS[icon];
+    const active = isActive(href, exact);
+    return (
+      <Link
+        key={href}
+        href={href}
+        className={`${styles.link} ${active ? styles.active : ""}`}
+        aria-current={active ? "page" : undefined}
+      >
+        <Icon />
+        {label}
+      </Link>
+    );
+  };
 
   return (
     <>
@@ -65,12 +101,12 @@ export function Sidebar({
         >
           <MenuIcon />
         </button>
-        <span className={styles.mobileTitle}>{orgName}</span>
+        <span className={styles.mobileTitle}>{contextName}</span>
       </div>
 
       {open && <div className={styles.backdrop} onClick={() => setOpen(false)} aria-hidden="true" />}
 
-      <aside id="sidebar" className={`${styles.sidebar} ${open ? styles.open : ""}`} aria-label={t.mainMenu}>
+      <aside id="sidebar" className={`${styles.sidebar} ${open ? styles.open : ""} ${accent === "purple" ? styles.purple : ""}`} aria-label={t.mainMenu}>
         <div className={styles.logo}>
           <span className={styles.logoCircle} aria-hidden="true">
             IK
@@ -87,28 +123,15 @@ export function Sidebar({
         </div>
 
         <div className={styles.org}>
-          <span className={styles.orgLabel}>{t.organisation}</span>
-          <span className={styles.orgName}>{orgName}</span>
+          <span className={styles.orgLabel}>{contextLabel}</span>
+          <span className={styles.orgName}>{contextName}</span>
         </div>
 
         <nav className={styles.nav}>
           <p className={styles.section}>{t.sections.main}</p>
-          {links.map(({ href, label, icon: Icon, exact }) => (
-            <Link
-              key={href}
-              href={href}
-              className={`${styles.link} ${isActive(href, exact) ? styles.active : ""}`}
-              aria-current={isActive(href, exact) ? "page" : undefined}
-            >
-              <Icon />
-              {label}
-            </Link>
-          ))}
-          <p className={styles.section}>{t.sections.account}</p>
-          <Link href="/orgs" className={styles.link}>
-            <GridIcon />
-            {t.groups}
-          </Link>
+          {links.map((link) => renderLink(link))}
+          {accountLinks.length > 0 && <p className={styles.section}>{t.sections.account}</p>}
+          {accountLinks.map((link) => renderLink(link))}
         </nav>
 
         <div className={styles.bottom}>

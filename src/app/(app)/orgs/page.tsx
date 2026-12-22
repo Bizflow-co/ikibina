@@ -8,6 +8,7 @@ import { isOrgAdmin } from "@/server/access-policy";
 import { listMyMemberships, requireUser } from "@/server/access";
 import styles from "../app.module.css";
 import { NarrowPage, PageSkeleton } from "../placeholder";
+import { CreateGroupButton } from "./create-group";
 
 export const metadata: Metadata = { title: en.orgs.pageTitle };
 
@@ -44,7 +45,10 @@ export default function OrgsPage() {
     <NarrowPage>
       <div className={styles.top}>
         <h1 className={styles.heading}>{t.heading}</h1>
-        <SignOutButton />
+        <div className={styles.topActions}>
+          <CreateGroupButton />
+          <SignOutButton />
+        </div>
       </div>
       <Suspense fallback={<PageSkeleton />}>
         <GroupList />

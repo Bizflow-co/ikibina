@@ -11,6 +11,7 @@ import { requireOrgAdmin } from "@/server/access";
 import { isOrgAdmin } from "@/server/access-policy";
 import { prisma } from "@/server/db";
 import { issueInvite } from "@/server/invite-core";
+import { hasRoomForMember } from "@/server/plan-limit";
 
 const m = en.members;
 
@@ -93,6 +94,7 @@ export async function addMember(code: string, _prev: MemberFormState, formData: 
   const orgId = ctx.organisation.id;
   try {
     const added = await prisma.$transaction(async (tx) => {
+      if (!(await hasRoomForMember(tx, orgId))) throw new Error("plan-limit");
       let user = await tx.user.findUnique({
         where: { phoneNumber: phone },
         select: { id: true, name: true, email: true },
@@ -166,6 +168,7 @@ export async function addMember(code: string, _prev: MemberFormState, formData: 
     return { ok: true, added };
   } catch (error) {
     if (error instanceof FieldError) return { fieldErrors: { [error.field]: error.message } };
+    if (error instanceof Error && error.message === "plan-limit") return { error: m.errors.planLimit };
     if (typeof error === "object" && error && "code" in error && error.code === "P2002") {
       return { error: m.errors.unknown };
     }
@@ -283,6 +286,7 @@ export async function reactivateMember(code: string, membershipId: string): Prom
         select: { id: true, leftOn: true },
       });
       if (!target) throw new Error("not-found");
+      if (!(await hasRoomForMember(tx, orgId))) throw new Error("plan-limit");
       await tx.membership.update({ where: { id: target.id }, data: { status: "ACTIVE", leftOn: null } });
       await tx.auditLog.create({
         data: {
@@ -297,6 +301,7 @@ export async function reactivateMember(code: string, membershipId: string): Prom
       });
     });
   } catch (error) {
+    if (error instanceof Error && error.message === "plan-limit") return { ok: false, error: m.errors.planLimit };
     console.error("Reactivating a member failed", error);
     return { ok: false, error: m.errors.unknown };
   }

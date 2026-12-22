@@ -1,20 +1,27 @@
 // The admin frame for one group: sidebar plus page. Every page inside still checks
 // permissions itself; this layout only draws the frame.
 import { Suspense } from "react";
+import frame from "@/components/Frame.module.css";
 import { Sidebar } from "@/components/Sidebar";
 import { SignOutButton } from "@/components/SignOutButton";
 import { ToastProvider } from "@/components/Toast";
 import { en } from "@/messages/en";
 import { requireOrgAdmin } from "@/server/access";
-import styles from "./org.module.css";
 
 async function OrgSidebar({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
   const { user, organisation, membership } = await requireOrgAdmin(code);
+  const base = `/org/${organisation.code}`;
   return (
     <Sidebar
-      code={organisation.code}
-      orgName={organisation.name}
+      contextLabel={en.nav.organisation}
+      contextName={organisation.name}
+      links={[
+        { href: base, label: en.nav.overview, icon: "home", exact: true },
+        { href: `${base}/members`, label: en.nav.members, icon: "users" },
+        { href: `${base}/transactions`, label: en.nav.transactions, icon: "list" },
+      ]}
+      accountLinks={[{ href: "/orgs", label: en.nav.groups, icon: "grid" }]}
       userName={user.name}
       roleLabel={en.orgs.roles[membership.role]}
       signOut={<SignOutButton />}
@@ -25,10 +32,10 @@ async function OrgSidebar({ params }: { params: Promise<{ code: string }> }) {
 export default function OrgLayout({ children, params }: LayoutProps<"/org/[code]">) {
   return (
     <ToastProvider>
-      <Suspense fallback={<div className={styles.sidebarSkeleton} aria-hidden="true" />}>
+      <Suspense fallback={<div className={frame.sidebarSkeleton} aria-hidden="true" />}>
         <OrgSidebar params={params} />
       </Suspense>
-      <main className={styles.main}>{children}</main>
+      <main className={frame.main}>{children}</main>
     </ToastProvider>
   );
 }
