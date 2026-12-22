@@ -41,6 +41,12 @@ Show it only as "estimated profit", never as the final payout.
 Cash in = savings + amande received + loan repayments. Cash out = loans + bank charges.
 Repayments already include interest, so do not add interest again. A profit payout is also cash out.
 
+## 6. Decisions made while building
+- **Equal remainders.** When two members have exactly the same remainder in the profit split, the member listed first (oldest membership) gets the leftover franc first.
+- **Negative net profit.** If net profit is below zero, the app does not split it. It shows an error and an admin decides by hand.
+- **Opening cash.** The cash balance starts from an opening cash amount (for example, cash carried over from the last cycle). It is 0 unless the group enters one.
+- **Negative interest.** When the base is 0 or less, interest is 0. Excel sometimes charges a fraction of a franc below zero; the app does not.
+
 ## Test numbers
 `src/lib/money` must give exactly these. Inputs are in the Excel file: deposits in sheet "BGI STATUS SUMMARY",
 loans and repayments in "BGI LOAN SUMMARY". Copy them into an anonymous test file (Member 1 to Member 5).
