@@ -30,7 +30,7 @@
 }
 
 .success {
-  background: var(--color-navy);
+  background: var(--color-sidebar);
 }
 
 .error {

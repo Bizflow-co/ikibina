@@ -23,7 +23,7 @@ async function AdminSidebar() {
       userName={user.name}
       roleLabel={t.role}
       signOut={<SignOutButton />}
-      accent="purple"
+      accent="admin"
     />
   );
 }

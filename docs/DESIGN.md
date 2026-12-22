@@ -1,6 +1,6 @@
 # Design direction
 
-`design/*.html` shows the look: navy sidebar, blue accent, white cards, Inter. Keep that.
+`design/*.html` shows the layout: dark sidebar, white top bar, white cards with a coloured top edge, soft badges, Inter. Keep that layout, but use the deep teal palette below instead of the design's navy and blue.
 This file lists what to change so the real app looks professional and works on a 360px phone.
 If this file and a design page disagree, this file wins. `docs/RULES.md` wins over both for numbers and labels.
 
@@ -13,7 +13,21 @@ The design is built for desktop: a fixed 240px sidebar, 4-column card grids and 
 - Modals: under 640px they open as full-screen sheets with the Save button fixed at the bottom. Use the native `<dialog>` element, which handles focus and the Escape key.
 - Remove `white-space: nowrap` from buttons and labels: Kinyarwanda text is longer than English.
 
-## 2. Colour: fix contrast (WCAG AA, 4.5:1 for normal text)
+## 2. Colour: deep teal palette, AA contrast (4.5:1 for normal text)
+Chosen to replace the design's navy and blue (2026-12-22). The values live in `globals.css`.
+
+| Role | Variable | Value | Notes |
+|---|---|---|---|
+| Sidebar, hero | `--color-sidebar` | #0B2F2E | white text 14:1 |
+| Buttons, active menu item, links | `--color-primary` | #0F766E | white text 5.5:1 |
+| Page background | `--color-bg` | #F3F7F6 | |
+| Gold accent | `--color-accent` | #CA8A04 | fills and edges only, never text |
+| Super admin active item | `--color-admin` | #A16207 | white text 4.9:1 |
+| Money in / confirmed | `--color-money-in` | #047857 | |
+| Money out / danger | `--color-money-out` | #B91C1C | |
+| Pending | `--color-status-pending` | #B45309 | |
+
+The design's own palette also failed in these places; the fixes still apply:
 The design palette fails in several places. Same hues, darker shades for text:
 
 | Use | In the design | Ratio | Use instead | Ratio |
@@ -29,7 +43,7 @@ The bright shades (#059669, #D97706, #0891B2) stay for fills: card top borders, 
 
 Name colours by meaning in `globals.css`, not by hue: `--color-money-in`, `--color-money-out`, `--color-status-pending`, `--color-status-confirmed`, `--color-status-rejected`, `--color-status-reversed`, `--color-danger`. Components never use a raw hex value.
 
-**Light mode only.** The dark super admin page becomes light like the others, with purple only on the role label and the active menu item. One theme is less work and looks more consistent.
+**Light mode only.** The dark super admin page becomes light like the others, with gold only on the role label and the active menu item. One theme is less work and looks more consistent.
 
 ## 3. Type and numbers
 - Font: keep **Inter**, loaded with `next/font` (no request to Google from the browser, no layout jump).

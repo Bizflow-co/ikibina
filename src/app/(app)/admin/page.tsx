@@ -35,13 +35,13 @@ async function Overview() {
           label={t.cards.groups}
           value={String(groups.length)}
           sub={t.cards.groupsSub(activeGroups, groups.length - activeGroups)}
-          accent="blue"
+          accent="primary"
         />
         <StatCard
           label={t.cards.members}
           value={String(groups.reduce((n, g) => n + g.activeMembers, 0))}
           sub={t.cards.membersSub}
-          accent="teal"
+          accent="gold"
         />
         <StatCard
           label={t.cards.savings}

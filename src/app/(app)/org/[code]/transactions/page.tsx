@@ -54,9 +54,9 @@ async function Totals({ code }: { code: string }) {
       <StatGrid>
         <StatCard label={t.totals.DEPOSIT} value={formatRWF(totals.DEPOSIT)} sub={data.cycleName} accent="green" />
         <StatCard label={t.totals.LOAN} value={formatRWF(totals.LOAN)} accent="red" />
-        <StatCard label={t.totals.REPAYMENT} value={formatRWF(totals.REPAYMENT)} accent="blue" />
+        <StatCard label={t.totals.REPAYMENT} value={formatRWF(totals.REPAYMENT)} accent="primary" />
         <StatCard label={t.totals.AMANDE} value={formatRWF(totals.AMANDE)} accent="amber" />
-        <StatCard label={t.totals.BANK_CHARGE} value={formatRWF(totals.BANK_CHARGE)} accent="teal" />
+        <StatCard label={t.totals.BANK_CHARGE} value={formatRWF(totals.BANK_CHARGE)} accent="gold" />
         <StatCard
           label={t.totals.pending}
           value={formatRWF(pending.amount)}

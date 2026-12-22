@@ -10,5 +10,5 @@
 }
 
 .button:hover {
-  border-color: var(--color-blue);
+  border-color: var(--color-primary);
 }

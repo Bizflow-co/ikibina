@@ -1,13 +1,13 @@
 import styles from "./StatCard.module.css";
 
-type Accent = "blue" | "green" | "amber" | "teal" | "red";
+type Accent = "primary" | "green" | "amber" | "gold" | "red";
 
 /** A number card. The value is already formatted (formatRWF). */
 export function StatCard({
   label,
   value,
   sub,
-  accent = "blue",
+  accent = "primary",
 }: {
   label: string;
   value: string;

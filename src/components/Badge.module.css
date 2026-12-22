@@ -10,32 +10,32 @@
 }
 
 .pending {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--badge-pending-bg);
+  color: var(--badge-pending-ink);
 }
 
 .confirmed {
-  background: #dcfce7;
-  color: #166534;
+  background: var(--badge-confirmed-bg);
+  color: var(--badge-confirmed-ink);
 }
 
 .rejected {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--badge-rejected-bg);
+  color: var(--badge-rejected-ink);
 }
 
 .reversed {
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--badge-neutral-bg);
+  color: var(--badge-neutral-ink);
   text-decoration: line-through;
 }
 
 .neutral {
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--badge-neutral-bg);
+  color: var(--badge-neutral-ink);
 }
 
 .info {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
 }

@@ -4,14 +4,14 @@
   align-items: flex-start;
   margin-bottom: var(--space-6);
   padding: var(--space-3) var(--space-4);
-  border: 1px solid #ddd6fe;
+  border: 1px solid var(--color-admin-border);
   border-radius: var(--radius-card);
-  background: #f5f3ff;
-  color: #4c1d95;
+  background: var(--color-admin-soft);
+  color: var(--color-admin-ink);
 }
 
 .role {
-  color: var(--color-purple);
+  color: var(--color-admin-ink);
   font-weight: 700;
 }
 

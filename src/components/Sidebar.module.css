@@ -7,7 +7,7 @@
   gap: var(--space-2);
   height: 56px;
   padding: 0 var(--space-2);
-  background: var(--color-navy);
+  background: var(--color-sidebar);
   color: var(--color-on-dark);
 }
 
@@ -27,7 +27,7 @@
 
 .menuButton:hover,
 .closeButton:hover {
-  background: rgb(255 255 255 / 0.1);
+  background: var(--color-on-dark-hover);
 }
 
 .closeButton {
@@ -44,7 +44,7 @@
   position: fixed;
   inset: 0;
   z-index: 49;
-  background: rgb(13 30 53 / 0.5);
+  background: var(--color-overlay);
 }
 
 .sidebar {
@@ -58,7 +58,7 @@
   width: 260px;
   max-width: 85vw;
   overflow-y: auto;
-  background: var(--color-navy);
+  background: var(--color-sidebar);
   color: var(--color-on-dark);
   transform: translateX(-100%);
   transition: transform 180ms ease-out;
@@ -88,7 +88,7 @@
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-4);
-  border-bottom: 1px solid rgb(255 255 255 / 0.1);
+  border-bottom: 1px solid var(--color-on-dark-line);
 }
 
 .logoCircle,
@@ -100,7 +100,7 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--color-blue), var(--color-teal-fill));
+  background: var(--gradient-brand);
   font-size: 12px;
   font-weight: 800;
 }
@@ -115,7 +115,7 @@
   margin: var(--space-3) var(--space-3) 0;
   padding: var(--space-3);
   border-radius: var(--radius-control);
-  background: rgb(255 255 255 / 0.07);
+  background: var(--color-on-dark-hover);
 }
 
 .orgLabel,
@@ -149,20 +149,22 @@
   min-height: var(--tap-min);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-control);
-  color: rgb(255 255 255 / 0.85);
+  color: var(--color-on-dark-muted);
   font-size: 15px;
   font-weight: 500;
   text-decoration: none;
 }
 
 .link:hover {
-  background: rgb(255 255 255 / 0.08);
+  background: var(--color-on-dark-hover);
   color: var(--color-on-dark);
 }
 
 .link.active {
-  background: var(--color-blue);
+  background: var(--color-primary);
   color: var(--color-on-dark);
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--color-accent);
 }
 
 .bottom {
@@ -170,7 +172,7 @@
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-3);
-  border-top: 1px solid rgb(255 255 255 / 0.1);
+  border-top: 1px solid var(--color-on-dark-line);
 }
 
 .user {
@@ -191,7 +193,8 @@
   font-weight: 600;
 }
 
-/* Super admin: purple only on the active item (docs/DESIGN.md §2). */
-.purple .link.active {
-  background: var(--color-purple);
+/* Super admin: a gold active item, so the two areas never look alike. */
+.admin .link.active {
+  background: var(--color-admin);
+  box-shadow: inset 3px 0 0 var(--color-on-dark);
 }

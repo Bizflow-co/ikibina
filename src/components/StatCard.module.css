@@ -31,26 +31,27 @@
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
 }
 
 .card::before {
   content: "";
   position: absolute;
   inset: 0 0 auto;
-  height: 3px;
+  height: 4px;
 }
 
-.blue::before {
-  background: var(--color-blue);
+.primary::before {
+  background: var(--color-primary);
 }
 .green::before {
-  background: #059669;
+  background: var(--color-success-fill);
 }
 .amber::before {
-  background: #d97706;
+  background: var(--color-pending-fill);
 }
-.teal::before {
-  background: var(--color-teal-fill);
+.gold::before {
+  background: var(--color-accent);
 }
 .red::before {
   background: var(--color-danger);

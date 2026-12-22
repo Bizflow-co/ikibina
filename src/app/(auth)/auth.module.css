@@ -5,7 +5,7 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-8) var(--space-4);
-  background: linear-gradient(150deg, var(--color-navy) 0%, var(--color-navy-2) 55%, var(--color-blue) 130%);
+  background: var(--gradient-hero);
 }
 
 .wrap {
@@ -37,7 +37,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, var(--color-blue), var(--color-teal-fill));
+  background: var(--gradient-brand);
   font-weight: 800;
   font-size: 16px;
 }
@@ -141,7 +141,7 @@
 }
 
 .input:focus-visible {
-  border-color: var(--color-blue);
+  border-color: var(--color-primary);
 }
 
 .input[aria-invalid="true"] {
@@ -166,7 +166,7 @@
   background: var(--color-surface);
   font-size: 14px;
   font-weight: 600;
-  color: var(--color-blue);
+  color: var(--color-primary);
   cursor: pointer;
 }
 
@@ -197,7 +197,7 @@
   padding: var(--space-2) var(--space-4);
   border: none;
   border-radius: var(--radius-control);
-  background: var(--color-blue);
+  background: var(--color-primary);
   color: var(--color-on-dark);
   font-size: 16px;
   font-weight: 700;
@@ -206,7 +206,7 @@
 }
 
 .submit:hover {
-  background: var(--color-blue-dark);
+  background: var(--color-primary-dark);
 }
 
 .submit:disabled {

@@ -38,7 +38,7 @@ export function Sidebar({
   userName,
   roleLabel,
   signOut,
-  accent = "blue",
+  accent = "group",
 }: {
   /** Small label above the name, for example "Group". */
   contextLabel: string;
@@ -49,8 +49,8 @@ export function Sidebar({
   roleLabel: string;
   /** The sign out form, rendered on the server. */
   signOut: React.ReactNode;
-  /** Purple marks the super admin area (docs/DESIGN.md §2). */
-  accent?: "blue" | "purple";
+  /** Gold marks the super admin area (docs/DESIGN.md §2). */
+  accent?: "group" | "admin";
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -106,7 +106,7 @@ export function Sidebar({
 
       {open && <div className={styles.backdrop} onClick={() => setOpen(false)} aria-hidden="true" />}
 
-      <aside id="sidebar" className={`${styles.sidebar} ${open ? styles.open : ""} ${accent === "purple" ? styles.purple : ""}`} aria-label={t.mainMenu}>
+      <aside id="sidebar" className={`${styles.sidebar} ${open ? styles.open : ""} ${accent === "admin" ? styles.admin : ""}`} aria-label={t.mainMenu}>
         <div className={styles.logo}>
           <span className={styles.logoCircle} aria-hidden="true">
             IK
