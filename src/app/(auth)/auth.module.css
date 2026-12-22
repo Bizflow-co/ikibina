@@ -1,0 +1,228 @@
+/* Login and invite pages: the design's dark gradient with one white card. */
+.page {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-8) var(--space-4);
+  background: linear-gradient(150deg, var(--color-navy) 0%, var(--color-navy-2) 55%, var(--color-blue) 130%);
+}
+
+.wrap {
+  width: 100%;
+  max-width: 420px;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+  text-align: center;
+}
+
+.brandLogo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-on-dark);
+  text-decoration: none;
+}
+
+.logoCircle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--color-blue), var(--color-teal-fill));
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.brandName {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.brandSub {
+  font-size: 15px;
+  color: var(--color-on-dark-muted);
+}
+
+.card {
+  background: var(--color-surface);
+  border-radius: var(--radius-sheet);
+  box-shadow: var(--shadow-raised);
+  overflow: hidden;
+}
+
+.cardBody {
+  padding: var(--space-8) var(--space-6);
+}
+
+.heading {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  margin-bottom: var(--space-1);
+}
+
+.intro {
+  color: var(--color-muted);
+  font-size: 15px;
+  margin-bottom: var(--space-6);
+}
+
+.cardFoot {
+  padding: var(--space-4) var(--space-6);
+  background: var(--color-surface-muted);
+  border-top: 1px solid var(--color-border);
+  font-size: 14px;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.back {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-6);
+}
+
+.back a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  padding: 0 var(--space-3);
+  color: var(--color-on-dark-muted);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.back a:hover {
+  color: var(--color-on-dark);
+}
+
+/* Forms */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.hint {
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.input {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: var(--space-2) var(--space-3);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  font-size: 16px;
+}
+
+.input:focus-visible {
+  border-color: var(--color-blue);
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+.passwordRow {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.passwordRow .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.toggle {
+  min-height: var(--tap-min);
+  padding: 0 var(--space-3);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-blue);
+  cursor: pointer;
+}
+
+.fieldError {
+  font-size: 14px;
+  color: var(--color-danger);
+}
+
+.alert {
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.notice {
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--color-bg);
+  font-size: 15px;
+  margin-bottom: var(--space-4);
+}
+
+.submit {
+  min-height: var(--tap-min);
+  padding: var(--space-2) var(--space-4);
+  border: none;
+  border-radius: var(--radius-control);
+  background: var(--color-blue);
+  color: var(--color-on-dark);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 150ms;
+}
+
+.submit:hover {
+  background: var(--color-blue-dark);
+}
+
+.submit:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.linkButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.skeleton {
+  height: 260px;
+  border-radius: var(--radius-control);
+  background: var(--color-bg);
+}
