@@ -1,5 +1,6 @@
 // Database schema for Ikibina.com.
-// The tables are designed in step 3. Money is always Int (whole RWF), never Float.
+// Money is always Int (whole RWF), never Float. Rates are basis points (500 = 5%).
+// Every group table starts with organisationId, and so do its unique rules and indexes.
 
 generator client {
   provider = "prisma-client"
@@ -8,4 +9,592 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+// ─────────────────────────────────────────────────────────────
+// Enums
+// ─────────────────────────────────────────────────────────────
+
+/// CHAIRMAN and TREASURER are the Organisation Admins.
+enum Role {
+  CHAIRMAN
+  TREASURER
+  SECRETARY
+  MEMBER
+}
+
+enum MembershipStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum OrganisationStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum CycleStatus {
+  OPEN
+  CLOSED
+}
+
+enum PeriodStatus {
+  OPEN
+  CLOSED
+}
+
+enum TransactionType {
+  DEPOSIT
+  LOAN
+  REPAYMENT
+  AMANDE
+  BANK_CHARGE
+  PAYOUT
+}
+
+enum TransactionStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+}
+
+enum PaymentMethod {
+  CASH
+  MOBILE_MONEY
+  BANK
+}
+
+enum PenaltyKind {
+  LATE_SAVINGS
+  LOAN
+  OTHER
+}
+
+enum LoanRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  PAID_OUT
+  CANCELLED
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  CANCELLED
+  EXPIRED
+}
+
+// ─────────────────────────────────────────────────────────────
+// Better Auth tables (user, session, account, verification, rateLimit).
+// Field names follow better-auth 1.7 and its phone-number plugin.
+// ─────────────────────────────────────────────────────────────
+
+model User {
+  id                  String   @id
+  name                String
+  /// Better Auth needs an email for every user.
+  email               String   @unique
+  emailVerified       Boolean  @default(false)
+  image               String?
+  /// Phone-number plugin. Members mostly log in with this.
+  phoneNumber         String?  @unique
+  phoneNumberVerified Boolean? @default(false)
+  /// Super admin is a user flag, not a group role.
+  isSuperAdmin        Boolean  @default(false)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  sessions    Session[]
+  accounts    Account[]
+  memberships Membership[]
+
+  recordedTransactions  Transaction[]          @relation("RecordedBy")
+  confirmedTransactions Transaction[]          @relation("ConfirmedBy")
+  decidedLoanRequests   LoanRequest[]          @relation("DecidedBy")
+  createdPenalties      Penalty[]              @relation("PenaltyCreatedBy")
+  waivedPenalties       Penalty[]              @relation("PenaltyWaivedBy")
+  closedPeriods         Period[]               @relation("PeriodClosedBy")
+  closedCycles          Cycle[]                @relation("CycleClosedBy")
+  createdInvites        Invite[]               @relation("InviteCreatedBy")
+  recordedSubscriptions Subscription[]         @relation("SubscriptionRecordedBy")
+  settingsChanges       OrganisationSettings[] @relation("SettingsCreatedBy")
+  auditLogs             AuditLog[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  userId                String
+  accountId             String
+  providerId            String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  /// Password hash (never the password itself).
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+/// Used in step 4 to limit repeated wrong passwords (kept in the database so it
+/// survives server restarts).
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("rateLimit")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Groups and members
+// ─────────────────────────────────────────────────────────────
+
+model Organisation {
+  id        String             @id @default(cuid())
+  /// Short code used in addresses: /org/[code].
+  code      String             @unique
+  name      String
+  status    OrganisationStatus @default(ACTIVE)
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  settings        OrganisationSettings[]
+  memberships     Membership[]
+  cycles          Cycle[]
+  periods         Period[]
+  transactions    Transaction[]
+  interestCharges InterestCharge[]
+  penalties       Penalty[]
+  loanRequests    LoanRequest[]
+  profitShares    ProfitShare[]
+  invites         Invite[]
+  subscriptions   Subscription[]
+  auditLogs       AuditLog[]
+  cycleOpenings   CycleOpening[]
+
+  @@map("organisation")
+}
+
+/// Finance rules. Never edited: a change adds a new row that starts at a later
+/// period, so old periods keep the rules they were calculated with.
+model OrganisationSettings {
+  id                  String   @id @default(cuid())
+  organisationId      String
+  /// First day of the first month these rules apply to.
+  startsOn            DateTime @db.Date
+  /// Monthly loan interest. 500 = 5%.
+  loanRateBp          Int
+  /// Expected saving per member per period, in RWF.
+  monthlySaving       Int
+  /// Amande for a late saving, in RWF.
+  lateSavingAmande    Int
+  /// Loan amande in basis points. Empty until RULES.md question 1 is answered.
+  loanAmandeRateBp    Int?
+  /// Loan limit as a multiple of shares in basis points (30000 = 3x). Empty until question 6.
+  loanLimitBp         Int?
+  /// Social fund per period, in RWF. Empty until question 4.
+  socialFundPerPeriod Int?
+  createdById         String
+  createdAt           DateTime @default(now())
+
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+  createdBy    User         @relation("SettingsCreatedBy", fields: [createdById], references: [id])
+
+  @@unique([organisationId, startsOn])
+  @@map("organisation_settings")
+}
+
+/// One user in one group. Role lives here, so a user can have a different role
+/// in each group.
+model Membership {
+  id             String           @id @default(cuid())
+  organisationId String
+  userId         String
+  role           Role             @default(MEMBER)
+  status         MembershipStatus @default(ACTIVE)
+  /// Order in the group (1, 2, 3...). The oldest membership wins equal profit remainders.
+  memberNumber   Int
+  joinedOn       DateTime         @db.Date
+  leftOn         DateTime?        @db.Date
+  /// Shares the member brought when the group started using the app. It fills the
+  /// first CycleOpening; after that, CycleOpening is the balance used for each cycle.
+  openingShares  Int              @default(0)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  organisation    Organisation     @relation(fields: [organisationId], references: [id])
+  user            User             @relation(fields: [userId], references: [id])
+  transactions    Transaction[]
+  interestCharges InterestCharge[]
+  penalties       Penalty[]
+  loanRequests    LoanRequest[]
+  profitShares    ProfitShare[]
+  invites         Invite[]
+  cycleOpenings   CycleOpening[]
+
+  @@unique([organisationId, userId])
+  @@unique([organisationId, memberNumber])
+  @@index([organisationId, role])
+  @@index([userId])
+  @@map("membership")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Time: cycles and periods
+// ─────────────────────────────────────────────────────────────
+
+/// One year of periods. Profit is shared when a cycle closes.
+model Cycle {
+  id             String      @id @default(cuid())
+  organisationId String
+  name           String
+  startsOn       DateTime    @db.Date
+  endsOn         DateTime    @db.Date
+  status         CycleStatus @default(OPEN)
+  /// Cash carried over from the last cycle. 0 unless the group enters one.
+  openingCash    Int         @default(0)
+  closedAt       DateTime?
+  closedById     String?
+
+  organisation Organisation   @relation(fields: [organisationId], references: [id])
+  closedBy     User?          @relation("CycleClosedBy", fields: [closedById], references: [id])
+  periods      Period[]
+  profitShares ProfitShare[]
+  openings     CycleOpening[]
+
+  @@unique([organisationId, startsOn])
+  @@index([organisationId, status])
+  @@map("cycle")
+}
+
+/// Each member's balances at the start of a cycle. Shares already include the
+/// opening balance: never add it twice. Written when a cycle starts.
+model CycleOpening {
+  id             String @id @default(cuid())
+  organisationId String
+  cycleId        String
+  membershipId   String
+  shares         Int    @default(0)
+  /// Loan balance carried over (principal + unpaid interest). Negative = credit.
+  loanBalance    Int    @default(0)
+  /// The part of loanBalance that is unpaid interest.
+  interestOwed   Int    @default(0)
+
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+  cycle        Cycle        @relation(fields: [cycleId], references: [id])
+  membership   Membership   @relation(fields: [membershipId], references: [id])
+
+  @@unique([organisationId, cycleId, membershipId])
+  @@index([organisationId, membershipId])
+  @@map("cycle_opening")
+}
+
+/// One month. A closed period is locked; only an Organisation Admin can reopen it
+/// (the reason is saved in AuditLog).
+model Period {
+  id             String       @id @default(cuid())
+  organisationId String
+  cycleId        String
+  year           Int
+  month          Int
+  startsOn       DateTime     @db.Date
+  status         PeriodStatus @default(OPEN)
+  closedAt       DateTime?
+  closedById     String?
+
+  organisation    Organisation     @relation(fields: [organisationId], references: [id])
+  cycle           Cycle            @relation(fields: [cycleId], references: [id])
+  closedBy        User?            @relation("PeriodClosedBy", fields: [closedById], references: [id])
+  transactions    Transaction[]
+  interestCharges InterestCharge[]
+  penalties       Penalty[]
+
+  @@unique([organisationId, year, month])
+  @@index([organisationId, cycleId])
+  @@map("period")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Money records
+// ─────────────────────────────────────────────────────────────
+
+/// Every movement of money the group records. A CONFIRMED row is never edited or
+/// deleted: it is fixed by a reversal row (same type and amount, reversesId set)
+/// plus a new correct row. Only CONFIRMED rows count in totals.
+model Transaction {
+  id             String            @id @default(cuid())
+  organisationId String
+  periodId       String
+  /// Empty for group-level money such as BANK_CHARGE.
+  membershipId   String?
+  type           TransactionType
+  /// Always more than 0. A reversal cancels by its reversesId, not by a minus sign.
+  amount         Int
+  status         TransactionStatus @default(PENDING)
+  paymentMethod  PaymentMethod
+  /// Mobile money or bank reference, if any.
+  reference      String?
+  occurredOn     DateTime          @db.Date
+  note           String?
+  recordedById   String
+  recordedAt     DateTime          @default(now())
+  confirmedById  String?
+  confirmedAt    DateTime?
+  rejectedReason String?
+  /// Set on a reversal: the transaction it cancels. One reversal per transaction.
+  reversesId     String?           @unique
+  /// Sent by the form, so a double click cannot save the same record twice.
+  idempotencyKey String?
+  /// LOAN: the request it pays out.
+  loanRequestId  String?           @unique
+  /// AMANDE: the penalty it pays.
+  penaltyId      String?
+  /// PAYOUT: the profit share it pays.
+  profitShareId  String?
+
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+  period       Period       @relation(fields: [periodId], references: [id])
+  membership   Membership?  @relation(fields: [membershipId], references: [id])
+  recordedBy   User         @relation("RecordedBy", fields: [recordedById], references: [id])
+  confirmedBy  User?        @relation("ConfirmedBy", fields: [confirmedById], references: [id])
+  reverses     Transaction? @relation("Reversal", fields: [reversesId], references: [id])
+  reversedBy   Transaction? @relation("Reversal")
+  loanRequest  LoanRequest? @relation(fields: [loanRequestId], references: [id])
+  penalty      Penalty?     @relation(fields: [penaltyId], references: [id])
+  profitShare  ProfitShare? @relation(fields: [profitShareId], references: [id])
+
+  @@unique([organisationId, idempotencyKey])
+  @@index([organisationId, periodId, type, status])
+  @@index([organisationId, membershipId, type, status])
+  @@index([organisationId, occurredOn])
+  @@index([organisationId, status])
+  @@map("transaction")
+}
+
+/// Interest for one member for one period, saved when the period closes.
+/// Calculated by src/lib/money; this row is a locked copy of the result.
+/// The unique rule means closing twice can never charge interest twice.
+model InterestCharge {
+  id             String   @id @default(cuid())
+  organisationId String
+  periodId       String
+  membershipId   String
+  rateBp         Int
+  openingBalance Int
+  loansOut       Int
+  base           Int
+  interest       Int
+  repayments     Int
+  interestPaid   Int
+  principalPaid  Int
+  closingBalance Int
+  interestOwed   Int
+  createdAt      DateTime @default(now())
+
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+  period       Period       @relation(fields: [periodId], references: [id])
+  membership   Membership   @relation(fields: [membershipId], references: [id])
+
+  @@unique([organisationId, periodId, membershipId])
+  @@index([organisationId, membershipId])
+  @@map("interest_charge")
+}
+
+/// Amande charged. Payments are AMANDE transactions linked by penaltyId, so
+/// "charged" and "paid" stay separate. Only paid amande is profit.
+model Penalty {
+  id             String      @id @default(cuid())
+  organisationId String
+  periodId       String
+  membershipId   String
+  kind           PenaltyKind
+  amount         Int
+  reason         String?
+  createdById    String
+  createdAt      DateTime    @default(now())
+  /// A wrong penalty is waived, never deleted.
+  waivedAt       DateTime?
+  waivedById     String?
+  waiveReason    String?
+
+  organisation Organisation  @relation(fields: [organisationId], references: [id])
+  period       Period        @relation(fields: [periodId], references: [id])
+  membership   Membership    @relation(fields: [membershipId], references: [id])
+  createdBy    User          @relation("PenaltyCreatedBy", fields: [createdById], references: [id])
+  waivedBy     User?         @relation("PenaltyWaivedBy", fields: [waivedById], references: [id])
+  payments     Transaction[]
+
+  @@index([organisationId, periodId])
+  @@index([organisationId, membershipId])
+  @@map("penalty")
+}
+
+/// A member asks for a loan; an admin approves or rejects it; the payout is a
+/// LOAN transaction linked by loanRequestId.
+model LoanRequest {
+  id             String            @id @default(cuid())
+  organisationId String
+  membershipId   String
+  amount         Int
+  purpose        String?
+  status         LoanRequestStatus @default(PENDING)
+  requestedAt    DateTime          @default(now())
+  decidedById    String?
+  decidedAt      DateTime?
+  decisionNote   String?
+
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+  membership   Membership   @relation(fields: [membershipId], references: [id])
+  decidedBy    User?        @relation("DecidedBy", fields: [decidedById], references: [id])
+  payout       Transaction?
+
+  @@index([organisationId, status])
+  @@index([organisationId, membershipId])
+  @@map("loan_request")
+}
+
+/// Each member's part of the profit, saved when a cycle closes.
+model ProfitShare {
+  id             String   @id @default(cuid())
+  organisationId String
+  cycleId        String
+  membershipId   String
+  finalShares    Int
+  /// Share of net profit, before deductions.
+  profitAmount   Int
+  /// Deductions such as the social fund, listed separately (RULES.md §4).
+  deductions     Int      @default(0)
+  deductionNote  String?
+  /// profitAmount - deductions.
+  netPayout      Int
+  createdAt      DateTime @default(now())
+
+  organisation Organisation  @relation(fields: [organisationId], references: [id])
+  cycle        Cycle         @relation(fields: [cycleId], references: [id])
+  membership   Membership    @relation(fields: [membershipId], references: [id])
+  payouts      Transaction[]
+
+  @@unique([organisationId, cycleId, membershipId])
+  @@map("profit_share")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Invites, plans, audit
+// ─────────────────────────────────────────────────────────────
+
+/// One-time link an admin shares with a new member to set a password.
+/// Only a hash of the token is stored.
+model Invite {
+  id             String    @id @default(cuid())
+  organisationId String
+  membershipId   String
+  tokenHash      String    @unique
+  expiresAt      DateTime
+  usedAt         DateTime?
+  createdById    String
+  createdAt      DateTime  @default(now())
+
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+  membership   Membership   @relation(fields: [membershipId], references: [id])
+  createdBy    User         @relation("InviteCreatedBy", fields: [createdById], references: [id])
+
+  @@index([organisationId, membershipId])
+  @@map("invite")
+}
+
+model Plan {
+  id            String  @id @default(cuid())
+  code          String  @unique
+  name          String
+  /// Price per month in RWF. Recorded by hand; no online payment yet.
+  pricePerMonth Int
+  /// Empty = no limit.
+  maxMembers    Int?
+  active        Boolean @default(true)
+
+  subscriptions Subscription[]
+
+  @@map("plan")
+}
+
+model Subscription {
+  id             String             @id @default(cuid())
+  organisationId String
+  planId         String
+  status         SubscriptionStatus @default(ACTIVE)
+  startsOn       DateTime           @db.Date
+  endsOn         DateTime?          @db.Date
+  note           String?
+  recordedById   String
+  createdAt      DateTime           @default(now())
+
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+  plan         Plan         @relation(fields: [planId], references: [id])
+  recordedBy   User         @relation("SubscriptionRecordedBy", fields: [recordedById], references: [id])
+
+  @@index([organisationId, status])
+  @@map("subscription")
+}
+
+/// Who changed what, when, with the before and after values.
+/// organisationId is empty only for super admin changes to plans.
+model AuditLog {
+  id             String   @id @default(cuid())
+  organisationId String?
+  actorId        String
+  /// For example "transaction.confirm", "period.reopen", "membership.role".
+  action         String
+  entityType     String
+  entityId       String
+  before         Json?
+  after          Json?
+  /// Required for some actions, such as reopening a period.
+  reason         String?
+  createdAt      DateTime @default(now())
+
+  organisation Organisation? @relation(fields: [organisationId], references: [id])
+  actor        User          @relation(fields: [actorId], references: [id])
+
+  @@index([organisationId, createdAt])
+  @@index([organisationId, entityType, entityId])
+  @@map("audit_log")
 }
