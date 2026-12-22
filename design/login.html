@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in — Ikibina.com</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    :root{
+      --navy:#0D1E35;--blue:#1B5FE0;--teal:#0891B2;--green:#059669;--purple:#7C3AED;
+      --bg:#EEF3FB;--white:#FFFFFF;--border:#DDE4EF;--text:#0D1E35;--muted:#64748B;
+    }
+    body{font-family:'Inter',sans-serif;background:linear-gradient(150deg,#0D1E35 0%,#16335c 55%,#1B5FE0 130%);color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px 20px;overflow-x:hidden}
+    .bg-glow{position:fixed;border-radius:50%;pointer-events:none}
+    .glow1{top:-160px;right:-100px;width:520px;height:520px;background:radial-gradient(circle,rgba(8,145,178,0.4) 0%,transparent 70%)}
+    .glow2{bottom:-180px;left:-120px;width:560px;height:560px;background:radial-gradient(circle,rgba(124,58,237,0.3) 0%,transparent 70%)}
+
+    .wrap{width:100%;max-width:920px;position:relative;z-index:1}
+    .brand{text-align:center;margin-bottom:32px}
+    .brand-logo{display:inline-flex;align-items:center;gap:12px;margin-bottom:14px}
+    .logo-circle{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#1B5FE0,#0891B2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:#fff}
+    .brand-name{font-size:24px;font-weight:800;color:#fff;letter-spacing:-0.5px}
+    .brand-sub{font-size:15px;color:rgba(255,255,255,0.6)}
+
+    .card{background:var(--white);border-radius:24px;box-shadow:0 40px 100px rgba(0,0,0,0.35);overflow:hidden}
+    .card-head{text-align:center;padding:36px 36px 8px}
+    .card-head h1{font-size:24px;font-weight:800;letter-spacing:-0.5px;margin-bottom:6px}
+    .card-head p{font-size:14px;color:var(--muted)}
+
+    .roles{padding:28px 36px 36px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .role{border:1.5px solid var(--border);border-radius:18px;padding:28px 24px;text-align:center;cursor:pointer;transition:all .2s;text-decoration:none;display:flex;flex-direction:column;align-items:center;position:relative;overflow:hidden}
+    .role::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;transform:scaleX(0);transition:transform .2s}
+    .role:hover{transform:translateY(-5px);box-shadow:0 18px 44px rgba(13,30,53,0.14)}
+    .role:hover::before{transform:scaleX(1)}
+    .role.r-super::before{background:var(--purple)}
+    .role.r-org::before{background:var(--blue)}
+    .role.r-member::before{background:var(--green)}
+    .role.r-super:hover{border-color:var(--purple)}
+    .role.r-org:hover{border-color:var(--blue)}
+    .role.r-member:hover{border-color:var(--green)}
+    .role-icon{width:64px;height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:18px}
+    .r-super .role-icon{background:rgba(124,58,237,0.12)}
+    .r-org .role-icon{background:rgba(27,95,224,0.1)}
+    .r-member .role-icon{background:rgba(5,150,105,0.1)}
+    .role-name{font-size:17px;font-weight:700;color:var(--navy);margin-bottom:8px}
+    .role-desc{font-size:13px;color:var(--muted);line-height:1.6;flex:1;margin-bottom:18px}
+    .role-tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;padding:6px 14px;border-radius:20px}
+    .r-super .role-tag{background:rgba(124,58,237,0.12);color:var(--purple)}
+    .r-org .role-tag{background:rgba(27,95,224,0.1);color:var(--blue)}
+    .r-member .role-tag{background:rgba(5,150,105,0.1);color:var(--green)}
+    .role-enter{margin-top:14px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}
+    .r-super .role-enter{color:var(--purple)}
+    .r-org .role-enter{color:var(--blue)}
+    .r-member .role-enter{color:var(--green)}
+
+    .card-foot{padding:18px 36px;background:#FAFBFD;border-top:1px solid var(--border);text-align:center;font-size:13px;color:var(--muted)}
+    .card-foot a{color:var(--blue);font-weight:600;text-decoration:none}
+
+    .back{display:inline-flex;align-items:center;gap:6px;margin-top:24px;color:rgba(255,255,255,0.7);font-size:13px;text-decoration:none;font-weight:500}
+    .back:hover{color:#fff}
+    .back-wrap{text-align:center}
+
+    @media(max-width:760px){.roles{grid-template-columns:1fr;padding:24px 24px 28px}.card-head{padding:28px 24px 4px}}
+  </style>
+</head>
+<body>
+  <div class="bg-glow glow1"></div>
+  <div class="bg-glow glow2"></div>
+
+  <div class="wrap">
+    <div class="brand">
+      <div class="brand-logo">
+        <div class="logo-circle">IK</div>
+        <span class="brand-name">Ikibina.com</span>
+      </div>
+      <div class="brand-sub">Smart savings group management for Rwanda</div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h1>Choose how you want to sign in</h1>
+        <p>Each role sees a different dashboard — pick the one that fits you.</p>
+      </div>
+      <div class="roles">
+        <a href="superadmin.html" class="role r-super">
+          <div class="role-icon">&#9737;</div>
+          <div class="role-name">Super Admin</div>
+          <div class="role-desc">Manages every organisation on the platform, billing and plans. Cannot see private member transactions.</div>
+          <span class="role-tag">Platform level</span>
+          <span class="role-enter">Enter dashboard &rarr;</span>
+        </a>
+        <a href="dashboard.html" class="role r-org">
+          <div class="role-icon">&#127970;</div>
+          <div class="role-name">Organisation Admin</div>
+          <div class="role-desc">Runs one ikimina group — sees all its members, loans, transactions and reports, but no other organisation.</div>
+          <span class="role-tag">Group level</span>
+          <span class="role-enter">Enter dashboard &rarr;</span>
+        </a>
+        <a href="member.html" class="role r-member">
+          <div class="role-icon">&#128100;</div>
+          <div class="role-name">Member</div>
+          <div class="role-desc">A group member — sees only their own savings, loans, interest and personal reports. Records their own savings.</div>
+          <span class="role-tag">Personal</span>
+          <span class="role-enter">Enter dashboard &rarr;</span>
+        </a>
+      </div>
+      <div class="card-foot">
+        Demo mode — no password needed. New here? <a href="index.html">Learn more about Ikibina.com</a>
+      </div>
+    </div>
+
+    <div class="back-wrap">
+      <a href="index.html" class="back">&larr; Back to website</a>
+    </div>
+  </div>
+</body>
+</html>

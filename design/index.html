@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ikibina.com — Smart Savings Group Management</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --navy: #0D1E35; --blue: #1B5FE0; --blue-hover: #1450C8; --blue-light: #EBF2FF;
+      --teal: #0891B2; --green: #059669; --amber: #D97706; --red: #DC2626;
+      --bg: #EEF3FB; --white: #FFFFFF; --border: #DDE4EF;
+      --text: #0D1E35; --muted: #64748B; --light: #94A3B8;
+    }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 48px; height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .logo-circle {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: linear-gradient(135deg, #1B5FE0, #0891B2);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 13px; color: #fff; letter-spacing: -0.5px;
+    }
+    .logo-name { font-weight: 700; font-size: 17px; color: var(--navy); }
+    .nav-links { display: flex; gap: 32px; list-style: none; }
+    .nav-links a { text-decoration: none; color: var(--muted); font-size: 14px; font-weight: 500; transition: color .15s; }
+    .nav-links a:hover { color: var(--navy); }
+    .nav-ctas { display: flex; align-items: center; gap: 12px; }
+    .btn-ghost { background: none; border: none; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--muted); padding: 8px 16px; border-radius: 8px; transition: background .15s; font-family: inherit; }
+    .btn-ghost:hover { background: #F1F5FB; }
+    .btn-primary { background: var(--navy); color: #fff; border: none; cursor: pointer; font-size: 14px; font-weight: 600; padding: 9px 20px; border-radius: 8px; display: flex; align-items: center; gap: 6px; transition: background .15s; font-family: inherit; text-decoration: none; }
+    .btn-primary:hover { background: #162D50; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: calc(100vh - 64px);
+      display: grid; grid-template-columns: 1fr 1fr;
+      align-items: center; gap: 60px;
+      padding: 72px 80px 80px;
+      background: linear-gradient(150deg, #EEF3FB 0%, #F5F8FF 40%, #EBF4FF 100%);
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute; top: -120px; right: -100px;
+      width: 600px; height: 600px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(27,95,224,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-left { max-width: 560px; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--navy); color: #fff;
+      font-size: 12px; font-weight: 600; letter-spacing: 0.3px;
+      padding: 6px 14px; border-radius: 20px; margin-bottom: 28px;
+    }
+    .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: #4ADE80; }
+    .hero-headline {
+      font-size: clamp(36px, 4vw, 52px); font-weight: 900;
+      line-height: 1.1; letter-spacing: -1.5px;
+      color: var(--navy); margin-bottom: 20px;
+      text-wrap: pretty;
+    }
+    .hero-headline .accent { color: var(--blue); }
+    .hero-sub {
+      font-size: 16px; line-height: 1.7; color: var(--muted);
+      max-width: 480px; margin-bottom: 36px;
+    }
+    .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 48px; }
+    .btn-hero {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 28px; border-radius: 10px;
+      font-size: 15px; font-weight: 600; cursor: pointer; border: none;
+      font-family: inherit; text-decoration: none; transition: all .15s;
+    }
+    .btn-hero-primary { background: var(--navy); color: #fff; }
+    .btn-hero-primary:hover { background: #162D50; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(13,30,53,0.22); }
+    .btn-hero-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--border); }
+    .btn-hero-outline:hover { border-color: var(--blue); color: var(--blue); transform: translateY(-1px); }
+
+    .hero-stats { display: flex; gap: 40px; }
+    .stat-item .stat-num { font-size: 26px; font-weight: 800; color: var(--navy); }
+    .stat-item .stat-label { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+    /* ── HERO PREVIEW ── */
+    .hero-right { position: relative; }
+    .preview-card {
+      background: #fff; border-radius: 16px;
+      box-shadow: 0 32px 80px rgba(13,30,53,0.15), 0 8px 20px rgba(13,30,53,0.08);
+      overflow: hidden; transform: perspective(1000px) rotateY(-4deg) rotateX(2deg);
+      transition: transform .4s;
+    }
+    .preview-card:hover { transform: perspective(1000px) rotateY(-1deg) rotateX(1deg); }
+    .preview-bar {
+      background: var(--navy); padding: 10px 16px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .preview-dots { display: flex; gap: 5px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-red { background: #FF5F56; } .dot-yellow { background: #FFBD2E; } .dot-green { background: #27C93F; }
+    .preview-url { font-size: 11px; color: rgba(255,255,255,0.5); margin-left: 8px; font-family: monospace; }
+    .preview-body { padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .prev-stat {
+      background: var(--bg); border-radius: 10px; padding: 14px 16px;
+    }
+    .prev-stat-label { font-size: 10px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .prev-stat-val { font-size: 20px; font-weight: 800; color: var(--navy); margin-top: 4px; }
+    .prev-stat-sub { font-size: 10px; color: var(--green); font-weight: 600; margin-top: 2px; }
+    .prev-table { grid-column: span 2; }
+    .prev-table-header { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; padding: 6px 8px; font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); }
+    .prev-row { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; padding: 8px 8px; border-bottom: 1px solid #F8FAFD; align-items: center; }
+    .prev-row:last-child { border-bottom: none; }
+    .prev-name { font-size: 11px; font-weight: 600; color: var(--navy); }
+    .prev-amt { font-size: 11px; color: var(--navy); font-weight: 500; }
+    .prev-badge { font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 10px; }
+    .badge-green { background: #DCFCE7; color: #15803D; }
+    .badge-blue { background: #DBEAFE; color: #1D4ED8; }
+    .badge-amber { background: #FEF3C7; color: #92400E; }
+    .prev-mini-chart { grid-column: span 2; padding: 8px 0 0; }
+    .mini-chart-title { font-size: 10px; font-weight: 700; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .mini-bars { display: flex; align-items: flex-end; gap: 4px; height: 48px; }
+    .mini-bar { flex: 1; border-radius: 3px 3px 0 0; background: var(--blue); opacity: 0.7; transition: opacity .2s; }
+    .mini-bar:hover { opacity: 1; }
+    .mini-bar.highlight { opacity: 1; background: var(--teal); }
+
+    /* floating badge */
+    .float-badge {
+      position: absolute; bottom: -10px; left: -30px;
+      background: #fff; border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(13,30,53,0.14);
+      padding: 12px 16px; display: flex; align-items: center; gap: 10px;
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+    .float-icon { width: 32px; height: 32px; border-radius: 8px; background: #DCFCE7; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+    .float-text .ft-main { font-size: 12px; font-weight: 700; color: var(--navy); }
+    .float-text .ft-sub { font-size: 11px; color: var(--muted); }
+
+    /* ── HOW IT WORKS ── */
+    .section { padding: 80px 80px; }
+    .section-label { font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--blue); margin-bottom: 12px; }
+    .section-title { font-size: 36px; font-weight: 800; color: var(--navy); margin-bottom: 16px; letter-spacing: -0.8px; }
+    .section-sub { font-size: 16px; color: var(--muted); max-width: 500px; line-height: 1.7; margin-bottom: 56px; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+    .step-card { background: #fff; border-radius: 16px; padding: 32px; border: 1px solid var(--border); transition: transform .2s, box-shadow .2s; }
+    .step-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(13,30,53,0.1); }
+    .step-num { width: 44px; height: 44px; border-radius: 12px; background: var(--blue-light); color: var(--blue); font-size: 18px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; }
+    .step-title { font-size: 18px; font-weight: 700; color: var(--navy); margin-bottom: 10px; }
+    .step-text { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+    /* ── FEATURES ── */
+    .features-bg { background: var(--navy); }
+    .features { padding: 80px; }
+    .features .section-label { color: #60A5FA; }
+    .features .section-title { color: #fff; }
+    .features .section-sub { color: rgba(255,255,255,0.6); }
+    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .feat-card { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 28px; }
+    .feat-icon { font-size: 28px; margin-bottom: 16px; }
+    .feat-title { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+    .feat-text { font-size: 13px; color: rgba(255,255,255,0.55); line-height: 1.7; }
+
+    /* ── STATS STRIP ── */
+    .stats-strip {
+      background: var(--white); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      padding: 40px 80px;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+    }
+    .strip-stat { text-align: center; }
+    .strip-num { font-size: 36px; font-weight: 900; color: var(--navy); }
+    .strip-label { font-size: 14px; color: var(--muted); margin-top: 4px; }
+    .strip-divider { width: 1px; background: var(--border); }
+
+    /* ── TRUST STRIP ── */
+    .trust { padding: 36px 80px; background: var(--white); border-bottom: 1px solid var(--border); }
+    .trust-label { text-align: center; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--light); margin-bottom: 24px; }
+    .trust-logos { display: flex; align-items: center; justify-content: center; gap: 56px; flex-wrap: wrap; }
+    .trust-logo { display: flex; align-items: center; gap: 10px; opacity: 0.55; transition: opacity .2s; }
+    .trust-logo:hover { opacity: 1; }
+    .trust-logo .tl-mark { width: 30px; height: 30px; border-radius: 8px; background: var(--navy); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 14px; }
+    .trust-logo .tl-name { font-size: 16px; font-weight: 800; color: var(--navy); letter-spacing: -0.3px; }
+
+    /* ── WHY / BENEFITS (split) ── */
+    .why { padding: 90px 80px; display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+    .why-visual { background: linear-gradient(150deg, var(--navy), #16335c); border-radius: 20px; padding: 36px; position: relative; overflow: hidden; }
+    .why-visual::after { content:''; position:absolute; bottom:-80px; right:-60px; width:280px; height:280px; border-radius:50%; background: radial-gradient(circle, rgba(8,145,178,0.35) 0%, transparent 70%); }
+    .wv-card { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 18px 20px; display: flex; align-items: center; gap: 14px; margin-bottom: 14px; position: relative; z-index: 1; }
+    .wv-card:last-child { margin-bottom: 0; }
+    .wv-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+    .wv-text .wv-t { font-size: 14px; font-weight: 700; color: #fff; }
+    .wv-text .wv-s { font-size: 12px; color: rgba(255,255,255,0.55); margin-top: 2px; }
+    .wv-amt { margin-left: auto; font-size: 15px; font-weight: 800; color: #fff; }
+    .why-list { list-style: none; margin-top: 28px; display: flex; flex-direction: column; gap: 18px; }
+    .why-list li { display: flex; gap: 14px; align-items: flex-start; }
+    .why-check { width: 26px; height: 26px; border-radius: 50%; background: var(--blue-light); color: var(--blue); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; flex-shrink: 0; }
+    .why-li-t { font-size: 15px; font-weight: 700; color: var(--navy); }
+    .why-li-s { font-size: 14px; color: var(--muted); line-height: 1.6; margin-top: 2px; }
+
+    /* ── TESTIMONIALS ── */
+    .testi-bg { background: var(--bg); }
+    .testi { padding: 90px 80px; }
+    .testi-head { text-align: center; max-width: 600px; margin: 0 auto 56px; }
+    .testi-head .section-label { text-align: center; }
+    .testi-head .section-sub { margin: 0 auto; }
+    .testi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .testi-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 30px; display: flex; flex-direction: column; }
+    .testi-stars { color: #F59E0B; font-size: 15px; letter-spacing: 2px; margin-bottom: 16px; }
+    .testi-quote { font-size: 15px; line-height: 1.7; color: var(--text); flex: 1; }
+    .testi-author { display: flex; align-items: center; gap: 12px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
+    .testi-av { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; color: #fff; flex-shrink: 0; }
+    .ta-name { font-size: 14px; font-weight: 700; color: var(--navy); }
+    .ta-role { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+    /* ── PRICING ── */
+    .pricing { padding: 90px 80px; }
+    .pricing-head { text-align: center; max-width: 560px; margin: 0 auto 56px; }
+    .pricing-head .section-label { text-align: center; }
+    .pricing-head .section-sub { margin: 0 auto; }
+    .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; max-width: 1040px; margin: 0 auto; }
+    .price-card { background: #fff; border: 1.5px solid var(--border); border-radius: 18px; padding: 32px; display: flex; flex-direction: column; position: relative; transition: transform .2s, box-shadow .2s; }
+    .price-card:hover { transform: translateY(-4px); box-shadow: 0 16px 44px rgba(13,30,53,0.1); }
+    .price-card.featured { border-color: var(--blue); box-shadow: 0 16px 44px rgba(27,95,224,0.16); }
+    .price-tag { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--blue); color: #fff; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; padding: 5px 14px; border-radius: 20px; }
+    .price-name { font-size: 15px; font-weight: 700; color: var(--navy); }
+    .price-desc { font-size: 13px; color: var(--muted); margin-top: 4px; min-height: 36px; }
+    .price-amt { font-size: 40px; font-weight: 900; color: var(--navy); letter-spacing: -1.5px; margin: 18px 0 2px; }
+    .price-amt span { font-size: 15px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+    .price-per { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+    .price-feats { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px; flex: 1; }
+    .price-feats li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--text); }
+    .price-feats .pf-check { color: var(--green); font-weight: 800; flex-shrink: 0; }
+    .price-btn { display: block; text-align: center; padding: 13px; border-radius: 10px; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; transition: all .15s; border: none; font-family: inherit; width: 100%; }
+    .price-btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--border); }
+    .price-btn-outline:hover { border-color: var(--blue); color: var(--blue); }
+    .price-btn-primary { background: var(--navy); color: #fff; }
+    .price-btn-primary:hover { background: var(--blue); }
+
+    /* ── FAQ ── */
+    .faq-bg { background: var(--bg); }
+    .faq { padding: 90px 80px; display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 64px; align-items: start; }
+    .faq-list { display: flex; flex-direction: column; gap: 12px; }
+    .faq-item { background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .faq-q { width: 100%; text-align: left; background: none; border: none; padding: 20px 24px; font-size: 15px; font-weight: 700; color: var(--navy); cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px; font-family: inherit; }
+    .faq-icon { width: 24px; height: 24px; flex-shrink: 0; border-radius: 50%; background: var(--blue-light); color: var(--blue); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; transition: transform .2s; }
+    .faq-item.open .faq-icon { transform: rotate(45deg); }
+    .faq-a { max-height: 0; overflow: hidden; transition: max-height .25s ease; }
+    .faq-a p { padding: 0 24px 20px; font-size: 14px; color: var(--muted); line-height: 1.7; }
+    .faq-item.open .faq-a { max-height: 240px; }
+
+    /* ── CTA BANNER ── */
+    .cta-banner { padding: 80px; }
+    .cta-inner { background: linear-gradient(135deg, var(--navy) 0%, #1a3a6b 60%, var(--blue) 130%); border-radius: 24px; padding: 64px 56px; text-align: center; position: relative; overflow: hidden; }
+    .cta-inner::before { content:''; position:absolute; top:-100px; left:-60px; width:340px; height:340px; border-radius:50%; background: radial-gradient(circle, rgba(8,145,178,0.4) 0%, transparent 70%); }
+    .cta-inner::after { content:''; position:absolute; bottom:-120px; right:-60px; width:360px; height:360px; border-radius:50%; background: radial-gradient(circle, rgba(96,165,250,0.25) 0%, transparent 70%); }
+    .cta-title { font-size: 40px; font-weight: 900; color: #fff; letter-spacing: -1px; margin-bottom: 16px; position: relative; z-index: 1; text-wrap: balance; }
+    .cta-sub { font-size: 17px; color: rgba(255,255,255,0.7); max-width: 520px; margin: 0 auto 36px; line-height: 1.6; position: relative; z-index: 1; }
+    .cta-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; position: relative; z-index: 1; }
+    .cta-btn-white { background: #fff; color: var(--navy); padding: 15px 32px; border-radius: 11px; font-size: 15px; font-weight: 700; text-decoration: none; transition: transform .15s; }
+    .cta-btn-white:hover { transform: translateY(-2px); }
+    .cta-btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1.5px solid rgba(255,255,255,0.25); padding: 15px 32px; border-radius: 11px; font-size: 15px; font-weight: 700; text-decoration: none; transition: background .15s; }
+    .cta-btn-ghost:hover { background: rgba(255,255,255,0.2); }
+
+    /* ── FOOTER ── */
+    footer { background: var(--navy); color: rgba(255,255,255,0.55); }
+    .footer-main { padding: 64px 80px 40px; display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 48px; }
+    .footer-brand { max-width: 300px; }
+    .footer-brand .nav-logo { margin-bottom: 18px; }
+    .footer-brand .nav-logo .logo-name { color: #fff; }
+    .footer-tagline { font-size: 14px; line-height: 1.7; color: rgba(255,255,255,0.5); margin-bottom: 22px; }
+    .footer-social { display: flex; gap: 10px; }
+    .fs-btn { width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.7); font-size: 15px; font-weight: 700; text-decoration: none; transition: all .15s; }
+    .fs-btn:hover { background: var(--blue); color: #fff; }
+    .footer-col h4 { font-size: 13px; font-weight: 700; color: #fff; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 18px; }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .footer-col a { font-size: 14px; color: rgba(255,255,255,0.5); text-decoration: none; transition: color .15s; }
+    .footer-col a:hover { color: #fff; }
+    .footer-bottom { border-top: 1px solid rgba(255,255,255,0.1); padding: 24px 80px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .footer-bottom .fb-copy { font-size: 13px; color: rgba(255,255,255,0.45); }
+    .footer-bottom .fb-links { display: flex; gap: 24px; }
+    .footer-bottom .fb-links a { font-size: 13px; color: rgba(255,255,255,0.45); text-decoration: none; }
+    .footer-bottom .fb-links a:hover { color: #fff; }
+
+    @media (max-width: 900px) {
+      nav { padding: 0 20px; } .nav-links { display: none; }
+      .hero { grid-template-columns: 1fr; padding: 40px 24px; gap: 40px; }
+      .section { padding: 48px 24px; } .steps { grid-template-columns: 1fr; }
+      .features { padding: 48px 24px; } .features-grid { grid-template-columns: 1fr; }
+      .stats-strip { grid-template-columns: repeat(2,1fr); padding: 32px 24px; gap: 24px; }
+      .trust { padding: 28px 24px; } .trust-logos { gap: 28px; }
+      .why { grid-template-columns: 1fr; padding: 56px 24px; gap: 40px; }
+      .testi { padding: 56px 24px; } .testi-grid { grid-template-columns: 1fr; }
+      .pricing { padding: 56px 24px; } .pricing-grid { grid-template-columns: 1fr; }
+      .faq { grid-template-columns: 1fr; padding: 56px 24px; gap: 32px; }
+      .cta-banner { padding: 40px 24px; } .cta-inner { padding: 44px 28px; } .cta-title { font-size: 28px; }
+      .footer-main { grid-template-columns: 1fr 1fr; padding: 48px 24px 32px; gap: 32px; }
+      .footer-brand { grid-column: span 2; }
+      .footer-bottom { padding: 20px 24px; flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <a href="index.html" class="nav-logo">
+    <div class="logo-circle">IK</div>
+    <span class="logo-name">Ikibina.com</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+  <div class="nav-ctas">
+    <button class="btn-ghost" onclick="window.location='login.html'">Sign in</button>
+    <a href="login.html" class="btn-primary">Open dashboard &rarr;</a>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      IKIMINA 1.0 &nbsp;·&nbsp; Digital Savings Platform
+    </div>
+    <h1 class="hero-headline">
+      Run your <span class="accent">savings group</span> from one powerful dashboard.
+    </h1>
+    <p class="hero-sub">
+      Ikibina.com is the easiest way for Rwandan savings groups to track member deposits, manage loans, calculate interest, record amande, and distribute profits — without spreadsheets.
+    </p>
+    <div class="hero-ctas">
+      <a href="dashboard.html" class="btn-hero btn-hero-primary">Open the dashboard &rarr;</a>
+      <a href="organizations.html" class="btn-hero btn-hero-outline">&#128196; View organisations</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">5</div>
+        <div class="stat-label">Active members</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">RWF 4.2M</div>
+        <div class="stat-label">Total shares (2025)</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">99.9%</div>
+        <div class="stat-label">Record accuracy</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="float-badge">
+      <div class="float-icon">&#9989;</div>
+      <div class="float-text">
+        <div class="ft-main">Period 13 Closed</div>
+        <div class="ft-sub">RWF 2,217,672 profit recorded</div>
+      </div>
+    </div>
+
+    <div class="preview-card">
+      <div class="preview-bar">
+        <div class="preview-dots">
+          <div class="dot dot-red"></div>
+          <div class="dot dot-yellow"></div>
+          <div class="dot dot-green"></div>
+        </div>
+        <span class="preview-url">ikibina.com · /dashboard/group-a</span>
+      </div>
+      <div class="preview-body">
+        <div class="prev-stat">
+          <div class="prev-stat-label">Total Shares</div>
+          <div class="prev-stat-val">4,175,000</div>
+          <div class="prev-stat-sub">▲ +2,275,000 this cycle</div>
+        </div>
+        <div class="prev-stat">
+          <div class="prev-stat-label">Net Profit</div>
+          <div class="prev-stat-val">2,217,672</div>
+          <div class="prev-stat-sub" style="color: var(--blue)">▲ RWF distributed</div>
+        </div>
+        <div class="prev-table">
+          <div class="prev-table-header">
+            <span>Member</span>
+            <span>Deposit</span>
+            <span>Status</span>
+          </div>
+          <div class="prev-row">
+            <span class="prev-name">Member One</span>
+            <span class="prev-amt">805,000</span>
+            <span class="prev-badge badge-green">Active</span>
+          </div>
+          <div class="prev-row">
+            <span class="prev-name">Member Two</span>
+            <span class="prev-amt">460,000</span>
+            <span class="prev-badge badge-green">Active</span>
+          </div>
+          <div class="prev-row">
+            <span class="prev-name">Member Three</span>
+            <span class="prev-amt">955,000</span>
+            <span class="prev-badge badge-blue">Loan</span>
+          </div>
+          <div class="prev-row">
+            <span class="prev-name">Member Four</span>
+            <span class="prev-amt">1,045,000</span>
+            <span class="prev-badge badge-amber">Pending</span>
+          </div>
+          <div class="prev-row">
+            <span class="prev-name">Member Five</span>
+            <span class="prev-amt">910,000</span>
+            <span class="prev-badge badge-green">Active</span>
+          </div>
+        </div>
+        <div class="prev-mini-chart" style="grid-column:span 2;">
+          <div class="mini-chart-title">Monthly Deposits (RWF)</div>
+          <div class="mini-bars" id="miniBars"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── STATS STRIP ── -->
+<div class="stats-strip" id="stats">
+  <div class="strip-stat">
+    <div class="strip-num">13</div>
+    <div class="strip-label">Periods completed</div>
+  </div>
+  <div class="strip-stat">
+    <div class="strip-num">RWF 15.2M</div>
+    <div class="strip-label">Total loans disbursed</div>
+  </div>
+  <div class="strip-stat">
+    <div class="strip-num">RWF 2.2M</div>
+    <div class="strip-label">Total interest earned</div>
+  </div>
+  <div class="strip-stat">
+    <div class="strip-num">5</div>
+    <div class="strip-label">Members in Group A</div>
+  </div>
+</div>
+
+<!-- ── TRUST STRIP ── -->
+<div class="trust">
+  <div class="trust-label">Trusted by savings groups across Rwanda</div>
+  <div class="trust-logos">
+    <div class="trust-logo"><span class="tl-mark">&#128176;</span><span class="tl-name">Group A</span></div>
+    <div class="trust-logo"><span class="tl-mark">&#127793;</span><span class="tl-name">Group B Club</span></div>
+    <div class="trust-logo"><span class="tl-mark">&#127974;</span><span class="tl-name">Group C</span></div>
+    <div class="trust-logo"><span class="tl-mark">&#129309;</span><span class="tl-name">Group D Coop</span></div>
+    <div class="trust-logo"><span class="tl-mark">&#11088;</span><span class="tl-name">Group E</span></div>
+  </div>
+</div>
+
+<!-- ── HOW IT WORKS ── -->
+<section class="section" id="how">
+  <div class="section-label">How it works</div>
+  <h2 class="section-title">Three steps to full clarity</h2>
+  <p class="section-sub">Set up your ikibina group, add members, and start recording every transaction — deposits, loans, interest, and amande.</p>
+  <div class="steps">
+    <div class="step-card">
+      <div class="step-num">1</div>
+      <div class="step-title">Create your organisation</div>
+      <p class="step-text">Register your savings group (ikibina), configure its rules — contribution amounts, interest rates, penalty rules, and loan policies.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">2</div>
+      <div class="step-title">Add members & settings</div>
+      <p class="step-text">Invite each member, assign roles, and configure their starting balances. Each member gets a full view of their deposits, loans, and profit share.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">3</div>
+      <div class="step-title">Record & track activity</div>
+      <p class="step-text">Log monthly deposits, record loans and repayments, track interest and amande, and generate period-end reports with one click.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── FEATURES ── -->
+<div class="features-bg" id="features">
+  <section class="features">
+    <div class="section-label">Features</div>
+    <h2 class="section-title">Everything your ikibina needs</h2>
+    <p class="section-sub">Built specifically for Rwandan savings groups — all the tools in one place.</p>
+    <div class="features-grid">
+      <div class="feat-card">
+        <div class="feat-icon">💰</div>
+        <div class="feat-title">Deposit Tracking</div>
+        <p class="feat-text">Record monthly contributions per member, track cumulative deposits, and visualise growth over every period.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🏦</div>
+        <div class="feat-title">Loan Management</div>
+        <p class="feat-text">Issue loans, calculate 5% monthly interest, track outstanding balances, and record every repayment down to the last franc.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">⚡</div>
+        <div class="feat-title">Amande Recording</div>
+        <p class="feat-text">Automatically log penalties (amande) per member, link them to the period they were incurred, and include them in profit calculations.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📊</div>
+        <div class="feat-title">Real-time Reports</div>
+        <p class="feat-text">Generate period summaries, profit statements, and member-level balance sheets any time — exportable to PDF or Excel.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🏢</div>
+        <div class="feat-title">Multi-Organisation</div>
+        <p class="feat-text">Manage multiple savings groups from one account. Each organisation has its own dashboard, members, and records.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🔒</div>
+        <div class="feat-title">Role-based Access</div>
+        <p class="feat-text">Admins see everything; members see only their own records. Transparent and secure by design.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ── WHY / BENEFITS ── -->
+<section class="why">
+  <div>
+    <div class="section-label">Why Ikibina.com</div>
+    <h2 class="section-title">Replace the notebook and the spreadsheet.</h2>
+    <p class="section-sub" style="margin-bottom:8px">Most ikimina groups still track money in exercise books or scattered Excel files — easy to lose, hard to reconcile, and impossible to share. Ikibina.com keeps every franc in one trusted place.</p>
+    <ul class="why-list">
+      <li>
+        <span class="why-check">&#10003;</span>
+        <div>
+          <div class="why-li-t">Zero calculation errors</div>
+          <div class="why-li-s">Interest, balances, and profit shares are computed automatically every period — no manual math.</div>
+        </div>
+      </li>
+      <li>
+        <span class="why-check">&#10003;</span>
+        <div>
+          <div class="why-li-t">Full transparency for every member</div>
+          <div class="why-li-s">Each member sees their own deposits, loans, and amande — building trust across the whole group.</div>
+        </div>
+      </li>
+      <li>
+        <span class="why-check">&#10003;</span>
+        <div>
+          <div class="why-li-t">Nothing ever gets lost</div>
+          <div class="why-li-s">Every transaction is recorded, dated, and backed up — even years of history stays one click away.</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+  <div class="why-visual">
+    <div class="wv-card">
+      <div class="wv-icon" style="background:#DCFCE7">&#128176;</div>
+      <div class="wv-text"><div class="wv-t">Monthly Deposit</div><div class="wv-s">Member Three · Period 12</div></div>
+      <div class="wv-amt" style="color:#4ADE80">+50,000</div>
+    </div>
+    <div class="wv-card">
+      <div class="wv-icon" style="background:#DBEAFE">&#127974;</div>
+      <div class="wv-text"><div class="wv-t">Loan Repayment</div><div class="wv-s">Member Five · Principal + 5%</div></div>
+      <div class="wv-amt" style="color:#60A5FA">+464,000</div>
+    </div>
+    <div class="wv-card">
+      <div class="wv-icon" style="background:#FEF3C7">&#9889;</div>
+      <div class="wv-text"><div class="wv-t">Amande Recorded</div><div class="wv-s">Late deposit penalty</div></div>
+      <div class="wv-amt" style="color:#FBBF24">+2,000</div>
+    </div>
+    <div class="wv-card" style="background:rgba(8,145,178,0.18);border-color:rgba(8,145,178,0.4)">
+      <div class="wv-icon" style="background:rgba(255,255,255,0.15)">&#128202;</div>
+      <div class="wv-text"><div class="wv-t">Period 13 Profit</div><div class="wv-s">Distributed to 5 members</div></div>
+      <div class="wv-amt">2,217,672</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TESTIMONIALS ── -->
+<div class="testi-bg">
+  <section class="testi">
+    <div class="testi-head">
+      <div class="section-label">Testimonials</div>
+      <h2 class="section-title">Loved by group treasurers</h2>
+      <p class="section-sub">Real ikimina leaders who swapped their notebooks for a dashboard.</p>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-quote">"Before Ikibina.com I spent every meeting arguing over numbers. Now the balances are on screen and everyone agrees instantly. It saved our group."</p>
+        <div class="testi-author">
+          <div class="testi-av" style="background:linear-gradient(135deg,#1B5FE0,#0891B2)">M4</div>
+          <div><div class="ta-name">Member Four</div><div class="ta-role">Chairman · Group A</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-quote">"Calculating 5% interest on every loan by hand used to take me a whole evening. The dashboard does it in one second, with zero mistakes."</p>
+        <div class="testi-author">
+          <div class="testi-av" style="background:linear-gradient(135deg,#1B5FE0,#0891B2)">M1</div>
+          <div><div class="ta-name">Member One</div><div class="ta-role">Treasurer · Group A</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-quote">"Every member can finally see their own savings grow. That transparency brought back trust we'd almost lost. Highly recommended for any ikimina."</p>
+        <div class="testi-author">
+          <div class="testi-av" style="background:linear-gradient(135deg,#059669,#0891B2)">M3</div>
+          <div><div class="ta-name">Member Three</div><div class="ta-role">Member · Group A</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ── PRICING ── -->
+<section class="pricing" id="pricing">
+  <div class="pricing-head">
+    <div class="section-label">Pricing</div>
+    <h2 class="section-title">Simple plans for every group</h2>
+    <p class="section-sub">Start free. Upgrade only when your group grows. No hidden fees, cancel anytime.</p>
+  </div>
+  <div class="pricing-grid">
+    <div class="price-card">
+      <div class="price-name">Starter</div>
+      <div class="price-desc">For small new groups getting started.</div>
+      <div class="price-amt">Free</div>
+      <div class="price-per">Up to 5 members</div>
+      <ul class="price-feats">
+        <li><span class="pf-check">&#10003;</span> 1 organisation</li>
+        <li><span class="pf-check">&#10003;</span> Deposit &amp; loan tracking</li>
+        <li><span class="pf-check">&#10003;</span> Amande recording</li>
+        <li><span class="pf-check">&#10003;</span> Basic reports</li>
+      </ul>
+      <a href="dashboard.html" class="price-btn price-btn-outline">Get started</a>
+    </div>
+    <div class="price-card featured">
+      <div class="price-tag">Most Popular</div>
+      <div class="price-name">Group</div>
+      <div class="price-desc">For active ikimina running monthly cycles.</div>
+      <div class="price-amt">5,000 <span>RWF</span></div>
+      <div class="price-per">per month · up to 25 members</div>
+      <ul class="price-feats">
+        <li><span class="pf-check">&#10003;</span> Everything in Starter</li>
+        <li><span class="pf-check">&#10003;</span> Up to 3 organisations</li>
+        <li><span class="pf-check">&#10003;</span> SMS &amp; email reminders</li>
+        <li><span class="pf-check">&#10003;</span> Profit distribution engine</li>
+        <li><span class="pf-check">&#10003;</span> PDF &amp; Excel export</li>
+      </ul>
+      <a href="dashboard.html" class="price-btn price-btn-primary">Start 30-day trial</a>
+    </div>
+    <div class="price-card">
+      <div class="price-name">Federation</div>
+      <div class="price-desc">For cooperatives managing many groups.</div>
+      <div class="price-amt">15,000 <span>RWF</span></div>
+      <div class="price-per">per month · unlimited members</div>
+      <ul class="price-feats">
+        <li><span class="pf-check">&#10003;</span> Everything in Group</li>
+        <li><span class="pf-check">&#10003;</span> Unlimited organisations</li>
+        <li><span class="pf-check">&#10003;</span> Role-based access control</li>
+        <li><span class="pf-check">&#10003;</span> Priority support</li>
+        <li><span class="pf-check">&#10003;</span> Audit logs &amp; backups</li>
+      </ul>
+      <a href="organizations.html" class="price-btn price-btn-outline">Contact sales</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── FAQ ── -->
+<div class="faq-bg" id="faq">
+  <section class="faq">
+    <div>
+      <div class="section-label">FAQ</div>
+      <h2 class="section-title">Questions, answered</h2>
+      <p class="section-sub" style="margin-bottom:0">Everything you need to know about running your ikimina on Ikibina.com. Still curious? Reach our team any time.</p>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item open">
+        <button class="faq-q" onclick="toggleFaq(this)">What is an ikimina and who is this for? <span class="faq-icon">+</span></button>
+        <div class="faq-a"><p>An ikimina (ikibina) is a Rwandan savings and lending group where members contribute money regularly, lend to each other, and share the profit. Ikibina.com is built for the treasurers and members who run these groups.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">How is loan interest calculated? <span class="faq-icon">+</span></button>
+        <div class="faq-a"><p>Interest is calculated automatically at your configured monthly rate (5% by default) on each member's outstanding loan principal. You can change the rate any time in Settings &rarr; Finance Rules.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Can each member have their own login? <span class="faq-icon">+</span></button>
+        <div class="faq-a"><p>Yes. Admins see everything, while members only see their own deposits, loans, and amande. Roles like Chairman, Treasurer, and Secretary each get the right level of access.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Is my group's money data safe? <span class="faq-icon">+</span></button>
+        <div class="faq-a"><p>Every transaction is recorded, dated, and backed up. Closed periods are locked from editing without an admin override, so your history stays accurate and tamper-resistant.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Do I need internet to use it? <span class="faq-icon">+</span></button>
+        <div class="faq-a"><p>Ikibina.com runs in any web browser. You only need internet when adding or viewing records — perfect for use during your monthly group meetings.</p></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ── CTA BANNER ── -->
+<div class="cta-banner">
+  <div class="cta-inner">
+    <h2 class="cta-title">Ready to run your ikimina the smart way?</h2>
+    <p class="cta-sub">Set up your savings group in minutes. No spreadsheets, no lost notebooks — just clear, trusted records for every member.</p>
+    <div class="cta-btns">
+      <a href="dashboard.html" class="cta-btn-white">Open the dashboard &rarr;</a>
+      <a href="organizations.html" class="cta-btn-ghost">Create an organisation</a>
+    </div>
+  </div>
+</div>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-main">
+    <div class="footer-brand">
+      <a href="index.html" class="nav-logo">
+        <div class="logo-circle">IK</div>
+        <span class="logo-name">Ikibina.com</span>
+      </a>
+      <p class="footer-tagline">Smart savings group management built for Rwanda. Track deposits, loans, interest, and amande — all in one trusted dashboard.</p>
+      <div class="footer-social">
+        <a href="#" class="fs-btn" title="Facebook">f</a>
+        <a href="#" class="fs-btn" title="X">&#120143;</a>
+        <a href="#" class="fs-btn" title="WhatsApp">&#9742;</a>
+        <a href="#" class="fs-btn" title="Email">&#9993;</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Product</h4>
+      <ul>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="organizations.html">Organisations</a></li>
+        <li><a href="members.html">Members</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About us</a></li>
+        <li><a href="#testimonials">Testimonials</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#">Contact</a></li>
+        <li><a href="#">Careers</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <ul>
+        <li><a href="#">Help center</a></li>
+        <li><a href="#">Getting started</a></li>
+        <li><a href="#">Privacy policy</a></li>
+        <li><a href="#">Terms of service</a></li>
+        <li><a href="#">+250 788 000 000</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="fb-copy">&copy; 2025 Ikibina.com — Smart Savings Group Management for Rwanda.</span>
+    <div class="fb-links">
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Cookies</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Mini chart bars
+  const deposits = [230, 210, 240, 220, 230, 295, 210, 210, 250, 130, 50, 0];
+  const max = Math.max(...deposits);
+  const container = document.getElementById('miniBars');
+  deposits.forEach((d, i) => {
+    const bar = document.createElement('div');
+    bar.className = 'mini-bar' + (i === 5 ? ' highlight' : '');
+    bar.style.height = d > 0 ? Math.max(4, Math.round((d / max) * 48)) + 'px' : '4px';
+    bar.style.opacity = d > 0 ? '' : '0.2';
+    bar.title = `Period ${i+1}: RWF ${(d * 1000).toLocaleString()}`;
+    container.appendChild(bar);
+  });
+  // FAQ accordion
+  function toggleFaq(btn){
+    const item = btn.parentElement;
+    const wasOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(f => f.classList.remove('open'));
+    if(!wasOpen) item.classList.add('open');
+  }
+</script>
+</body>
+</html>

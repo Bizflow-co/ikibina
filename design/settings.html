@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings — Ikibina.com</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    :root{
+      --navy:#0D1E35;--navy2:#162D50;--blue:#1B5FE0;--blue-light:#EBF2FF;
+      --teal:#0891B2;--green:#059669;--amber:#D97706;--red:#DC2626;
+      --bg:#F0F4FA;--white:#FFFFFF;--border:#DDE4EF;
+      --text:#0D1E35;--muted:#64748B;--light:#94A3B8;--sidebar:240px;
+    }
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh}
+
+    /* ── SIDEBAR ── */
+    .sidebar{width:var(--sidebar);min-height:100vh;background:var(--navy);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:50}
+    .sb-logo{padding:20px 20px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,0.08)}
+    .logo-circle{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#1B5FE0,#0891B2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#fff;flex-shrink:0}
+    .logo-name{font-weight:700;font-size:15px;color:#fff}
+    .sb-org{margin:12px 12px 4px;background:rgba(255,255,255,0.07);border-radius:10px;padding:10px 12px}
+    .sb-org-label{font-size:10px;color:rgba(255,255,255,0.4);font-weight:600;text-transform:uppercase;letter-spacing:0.5px}
+    .sb-org-name{font-size:13px;color:#fff;font-weight:600;margin-top:2px}
+    .sb-nav{flex:1;padding:8px 12px;display:flex;flex-direction:column;gap:2px}
+    .sb-section{font-size:10px;color:rgba(255,255,255,0.3);font-weight:700;text-transform:uppercase;letter-spacing:0.8px;padding:16px 8px 6px}
+    .sb-link{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;text-decoration:none;color:rgba(255,255,255,0.6);font-size:13px;font-weight:500;transition:all .15s;cursor:pointer;border:none;background:none;width:100%;text-align:left;font-family:inherit}
+    .sb-link:hover{background:rgba(255,255,255,0.08);color:#fff}
+    .sb-link.active{background:var(--blue);color:#fff}
+    .sb-link .icon{font-size:15px;width:20px;text-align:center}
+    .sb-bottom{padding:12px;border-top:1px solid rgba(255,255,255,0.08)}
+    .sb-user{display:flex;align-items:center;gap:10px;padding:8px}
+    .sb-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#1B5FE0,#0891B2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+    .sb-user-info .name{font-size:12px;font-weight:600;color:#fff}
+    .sb-user-info .role{font-size:11px;color:rgba(255,255,255,0.4)}
+
+    .main{margin-left:var(--sidebar);flex:1;display:flex;flex-direction:column;min-height:100vh}
+    .topbar{background:var(--white);border-bottom:1px solid var(--border);padding:0 32px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:40}
+    .topbar-left .t-title{font-size:17px;font-weight:700}
+    .topbar-left .t-sub{font-size:12px;color:var(--muted)}
+    .topbar-right{display:flex;align-items:center;gap:10px}
+    .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none;font-family:inherit;transition:all .15s}
+    .btn-outline{background:#fff;color:var(--text);border:1.5px solid var(--border)}.btn-outline:hover{border-color:var(--blue);color:var(--blue)}
+    .btn-primary{background:var(--navy);color:#fff}.btn-primary:hover{background:var(--navy2)}
+    .btn-red{background:#FEE2E2;color:var(--red)}.btn-red:hover{background:var(--red);color:#fff}
+    .btn-sm{padding:6px 14px;font-size:12px}
+    .content{padding:28px 32px;flex:1;display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:start}
+
+    /* ── SETTINGS NAV ── */
+    .settings-nav{background:var(--white);border-radius:14px;border:1px solid var(--border);overflow:hidden;position:sticky;top:80px}
+    .sn-header{padding:16px 18px 12px;border-bottom:1px solid var(--border)}
+    .sn-title{font-size:13px;font-weight:700;color:var(--text)}
+    .sn-link{display:flex;align-items:center;gap:10px;padding:10px 18px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;transition:all .15s;border:none;background:none;width:100%;text-align:left;font-family:inherit;border-left:3px solid transparent}
+    .sn-link:hover{background:#FAFBFD;color:var(--text)}
+    .sn-link.active{background:var(--blue-light);color:var(--blue);font-weight:700;border-left-color:var(--blue)}
+    .sn-link .sn-icon{font-size:15px;width:20px;text-align:center}
+    .sn-divider{height:1px;background:var(--border);margin:4px 0}
+
+    /* ── SETTINGS PANELS ── */
+    .settings-main{display:flex;flex-direction:column;gap:20px}
+    .s-panel{background:var(--white);border-radius:14px;border:1px solid var(--border);overflow:hidden;display:none}
+    .s-panel.active{display:block}
+    .sp-header{padding:20px 24px 16px;border-bottom:1px solid var(--border)}
+    .sp-title{font-size:15px;font-weight:700;color:var(--text)}
+    .sp-sub{font-size:13px;color:var(--muted);margin-top:3px}
+    .sp-body{padding:24px}
+    .sp-footer{padding:14px 24px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:#FAFBFD}
+
+    /* ── FORM ELEMENTS ── */
+    .form-section{margin-bottom:28px}
+    .form-section:last-child{margin-bottom:0}
+    .fs-title{font-size:12px;font-weight:700;color:var(--text);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .form-group{display:flex;flex-direction:column;gap:6px}
+    .form-group.full{grid-column:span 2}
+    .form-group label{font-size:12px;font-weight:600;color:var(--text)}
+    .form-group .hint{font-size:11px;color:var(--muted);margin-top:2px}
+    .form-control{padding:10px 14px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-family:inherit;color:var(--text);outline:none;transition:border .15s;background:#fff;width:100%}
+    .form-control:focus{border-color:var(--blue)}
+    .form-control:disabled{background:#F8FAFD;color:var(--muted)}
+    select.form-control{cursor:pointer}
+    textarea.form-control{resize:vertical;min-height:80px}
+
+    /* ── TOGGLE SWITCH ── */
+    .toggle-row{display:flex;align-items:flex-start;justify-content:space-between;padding:14px 0;border-bottom:1px solid #F5F7FA;gap:16px}
+    .toggle-row:last-child{border-bottom:none}
+    .toggle-info .tl{font-size:13px;font-weight:600;color:var(--text)}
+    .toggle-info .ts{font-size:12px;color:var(--muted);margin-top:2px}
+    .toggle{position:relative;display:inline-flex;align-items:center;cursor:pointer;flex-shrink:0}
+    .toggle input{opacity:0;width:0;height:0;position:absolute}
+    .toggle-track{width:42px;height:24px;background:#DDE4EF;border-radius:12px;transition:background .2s;position:relative}
+    .toggle input:checked~.toggle-track{background:var(--blue)}
+    .toggle-thumb{position:absolute;left:3px;top:3px;width:18px;height:18px;background:#fff;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,0.15);transition:transform .2s}
+    .toggle input:checked~.toggle-track .toggle-thumb{transform:translateX(18px)}
+
+    /* ── ROLE / ACCESS TABLE ── */
+    .access-table{width:100%;border-collapse:collapse}
+    .access-table th{padding:10px 16px;text-align:left;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;background:#FAFBFD;border-bottom:1px solid var(--border)}
+    .access-table td{padding:12px 16px;font-size:13px;border-bottom:1px solid #F5F7FA}
+    .access-table tr:last-child td{border-bottom:none}
+    .access-table tr:hover td{background:#FAFBFD}
+    .role-badge{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px}
+    .r-admin{background:#DBEAFE;color:#1D4ED8}
+    .r-member{background:#DCFCE7;color:#15803D}
+    .r-view{background:#F1F5F9;color:#64748B}
+
+    /* ── PERIOD TABLE ── */
+    .period-table{width:100%;border-collapse:collapse}
+    .period-table th{padding:9px 14px;text-align:left;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;background:#FAFBFD;border-bottom:1px solid var(--border)}
+    .period-table td{padding:10px 14px;font-size:13px;border-bottom:1px solid #F5F7FA}
+    .period-table tr:last-child td{border-bottom:none}
+
+    /* ── DANGER ZONE ── */
+    .danger-zone{background:#FFF5F5;border:1.5px solid #FEE2E2;border-radius:12px;padding:20px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .dz-info .dz-title{font-size:14px;font-weight:700;color:var(--red)}
+    .dz-info .dz-sub{font-size:12px;color:var(--muted);margin-top:4px}
+
+    /* ── AVATAR UPLOAD ── */
+    .avatar-section{display:flex;align-items:center;gap:20px;padding:16px 0;border-bottom:1px solid #F5F7FA;margin-bottom:20px}
+    .org-av{width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,#1B5FE0,#0891B2);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#fff;flex-shrink:0}
+    .av-info .av-label{font-size:13px;font-weight:600;color:var(--text)}
+    .av-info .av-sub{font-size:12px;color:var(--muted);margin-top:2px}
+    .av-info .av-btns{display:flex;gap:8px;margin-top:8px}
+
+    /* toast */
+    .toast{position:fixed;bottom:24px;right:24px;background:var(--navy);color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(13,30,53,0.2);z-index:999;transform:translateY(80px);opacity:0;transition:all .3s}
+    .toast.show{transform:translateY(0);opacity:1}
+    .toast.success{background:var(--green)}
+    .toast.error{background:var(--red)}
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="logo-circle">IK</div>
+    <span class="logo-name">Ikibina.com</span>
+  </div>
+  <div class="sb-org">
+    <div class="sb-org-label">Organisation</div>
+    <div class="sb-org-name">Group A</div>
+  </div>
+  <nav class="sb-nav">
+    <span class="sb-section">Main</span>
+    <button class="sb-link" onclick="window.location='dashboard.html'"><span class="icon">&#9749;</span> Overview</button>
+    <button class="sb-link" onclick="window.location='members.html'"><span class="icon">&#128101;</span> Members</button>
+    <button class="sb-link" onclick="window.location='dashboard.html'"><span class="icon">&#127974;</span> Loans</button>
+    <button class="sb-link" onclick="window.location='transactions.html'"><span class="icon">&#128196;</span> Transactions</button>
+    <span class="sb-section">Management</span>
+    <button class="sb-link" onclick="window.location='organizations.html'"><span class="icon">&#127970;</span> Organisations</button>
+    <button class="sb-link" onclick="window.location='dashboard.html'"><span class="icon">&#128202;</span> Reports</button>
+    <button class="sb-link active"><span class="icon">&#9881;</span> Settings</button>
+    <span class="sb-section">Account</span>
+    <button class="sb-link" onclick="window.location='index.html'"><span class="icon">&#127968;</span> Website</button>
+  </nav>
+  <div class="sb-bottom">
+    <div class="sb-user">
+      <div class="sb-avatar">AD</div>
+      <div class="sb-user-info">
+        <div class="name">Admin</div>
+        <div class="role">Super Admin</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="t-title">Settings</div>
+      <div class="t-sub">Configure Group A preferences and rules</div>
+    </div>
+    <div class="topbar-right">
+      <button class="btn btn-outline btn-sm">Discard changes</button>
+      <button class="btn btn-primary btn-sm" onclick="saveSettings()">&#10003; Save changes</button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- ── SETTINGS NAV ── -->
+    <nav class="settings-nav">
+      <div class="sn-header"><div class="sn-title">Settings</div></div>
+      <button class="sn-link active" onclick="switchPanel('general',this)"><span class="sn-icon">&#127970;</span> General</button>
+      <button class="sn-link" onclick="switchPanel('finance',this)"><span class="sn-icon">&#128176;</span> Finance Rules</button>
+      <button class="sn-link" onclick="switchPanel('periods',this)"><span class="sn-icon">&#128197;</span> Periods</button>
+      <button class="sn-link" onclick="switchPanel('access',this)"><span class="sn-icon">&#128101;</span> Access & Roles</button>
+      <button class="sn-link" onclick="switchPanel('notifications',this)"><span class="sn-icon">&#128276;</span> Notifications</button>
+      <div class="sn-divider"></div>
+      <button class="sn-link" onclick="switchPanel('account',this)"><span class="sn-icon">&#128100;</span> My Account</button>
+      <button class="sn-link" onclick="switchPanel('danger',this)" style="color:var(--red)"><span class="sn-icon">&#9888;</span> Danger Zone</button>
+    </nav>
+
+    <!-- ── PANELS ── -->
+    <div class="settings-main">
+
+      <!-- GENERAL -->
+      <div class="s-panel active" id="panel-general">
+        <div class="sp-header">
+          <div class="sp-title">General Settings</div>
+          <div class="sp-sub">Basic information about your savings group</div>
+        </div>
+        <div class="sp-body">
+          <div class="avatar-section">
+            <div class="org-av">💰</div>
+            <div class="av-info">
+              <div class="av-label">Group A Savings</div>
+              <div class="av-sub">Organisation avatar &middot; PNG or SVG, max 2MB</div>
+              <div class="av-btns">
+                <button class="btn btn-outline btn-sm">Upload logo</button>
+                <button class="btn btn-outline btn-sm">Remove</button>
+              </div>
+            </div>
+          </div>
+          <div class="form-section">
+            <div class="fs-title">Organisation Info</div>
+            <div class="form-grid">
+              <div class="form-group"><label>Organisation Name</label>
+                <input class="form-control" value="Group A Savings">
+              </div>
+              <div class="form-group"><label>Short Code</label>
+                <input class="form-control" value="GRA">
+              </div>
+              <div class="form-group"><label>Type</label>
+                <select class="form-control"><option selected>Savings Group</option><option>Investment Club</option><option>Credit Union</option></select>
+              </div>
+              <div class="form-group"><label>Location / District</label>
+                <input class="form-control" value="Kigali, Rwanda">
+              </div>
+              <div class="form-group full"><label>Description</label>
+                <textarea class="form-control">Group A is a trusted savings and loan group based in Kigali, managing member deposits, loans, and interest distribution across monthly periods.</textarea>
+              </div>
+            </div>
+          </div>
+          <div class="form-section">
+            <div class="fs-title">Contact & Currency</div>
+            <div class="form-grid">
+              <div class="form-group"><label>Admin Email</label>
+                <input class="form-control" type="email" value="admin@group-a.example">
+              </div>
+              <div class="form-group"><label>Phone</label>
+                <input class="form-control" type="tel" value="+250 788 000 000">
+              </div>
+              <div class="form-group"><label>Currency</label>
+                <select class="form-control"><option selected>RWF — Rwandan Franc</option><option>USD</option><option>EUR</option></select>
+              </div>
+              <div class="form-group"><label>Language</label>
+                <select class="form-control"><option>English</option><option>Kinyarwanda</option><option>French</option></select>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="sp-footer">
+          <span style="font-size:12px;color:var(--muted)">Last saved: Jun 5, 2025 at 10:42 AM</span>
+          <button class="btn btn-primary btn-sm" onclick="saveSettings()">Save General Settings</button>
+        </div>
+      </div>
+
+      <!-- FINANCE RULES -->
+      <div class="s-panel" id="panel-finance">
+        <div class="sp-header">
+          <div class="sp-title">Finance Rules</div>
+          <div class="sp-sub">Configure contribution amounts, interest rates, and penalty rules</div>
+        </div>
+        <div class="sp-body">
+          <div class="form-section">
+            <div class="fs-title">Contributions</div>
+            <div class="form-grid">
+              <div class="form-group"><label>Monthly Contribution (RWF)</label>
+                <input class="form-control" type="number" value="50000">
+                <span class="hint">Standard monthly deposit per member</span>
+              </div>
+              <div class="form-group"><label>Minimum Contribution (RWF)</label>
+                <input class="form-control" type="number" value="20000">
+              </div>
+              <div class="form-group"><label>Social Fund (RWF/period)</label>
+                <input class="form-control" type="number" value="2000">
+                <span class="hint">Deducted from each member per period</span>
+              </div>
+              <div class="form-group"><label>Share Value (RWF)</label>
+                <input class="form-control" type="number" value="1000">
+              </div>
+            </div>
+          </div>
+          <div class="form-section">
+            <div class="fs-title">Loan Policy</div>
+            <div class="form-grid">
+              <div class="form-group"><label>Monthly Interest Rate (%)</label>
+                <input class="form-control" type="number" value="5" step="0.5">
+                <span class="hint">Applied monthly on outstanding principal</span>
+              </div>
+              <div class="form-group"><label>Max Loan Multiplier (×shares)</label>
+                <input class="form-control" type="number" value="3" step="0.5">
+                <span class="hint">Max loan = multiplier × member shares</span>
+              </div>
+              <div class="form-group"><label>Loan Repayment Term (months)</label>
+                <input class="form-control" type="number" value="12">
+              </div>
+              <div class="form-group"><label>Grace Period (days)</label>
+                <input class="form-control" type="number" value="7">
+                <span class="hint">Days before late fee applies</span>
+              </div>
+            </div>
+          </div>
+          <div class="form-section">
+            <div class="fs-title">Amande (Penalties)</div>
+            <div class="form-grid">
+              <div class="form-group"><label>Late Deposit Penalty (RWF)</label>
+                <input class="form-control" type="number" value="2000">
+              </div>
+              <div class="form-group"><label>Late Loan Payment Penalty (%)</label>
+                <input class="form-control" type="number" value="2" step="0.5">
+              </div>
+              <div class="form-group"><label>Absence Fine (RWF/meeting)</label>
+                <input class="form-control" type="number" value="1000">
+              </div>
+              <div class="form-group"><label>Meeting Day</label>
+                <select class="form-control"><option>Monday</option><option>Tuesday</option><option selected>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option></select>
+              </div>
+            </div>
+          </div>
+          <div class="form-section">
+            <div class="fs-title">Profit Distribution</div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <div class="tl">Distribute profit at period end</div>
+                <div class="ts">Automatically calculate and record profit share for each member</div>
+              </div>
+              <label class="toggle"><input type="checkbox" checked><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <div class="tl">Proportional profit split</div>
+                <div class="ts">Profit divided based on each member's share balance, not equally</div>
+              </div>
+              <label class="toggle"><input type="checkbox" checked><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <div class="tl">Include amande in profit</div>
+                <div class="ts">Penalty fees are added to the profit pool before distribution</div>
+              </div>
+              <label class="toggle"><input type="checkbox" checked><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+          </div>
+        </div>
+        <div class="sp-footer">
+          <span style="font-size:12px;color:var(--muted)">Changes apply from next period</span>
+          <button class="btn btn-primary btn-sm" onclick="saveSettings()">Save Finance Rules</button>
+        </div>
+      </div>
+
+      <!-- PERIODS -->
+      <div class="s-panel" id="panel-periods">
+        <div class="sp-header">
+          <div class="sp-title">Periods</div>
+          <div class="sp-sub">Manage contribution periods — Group A 2024–2025 cycle</div>
+        </div>
+        <div class="sp-body">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+            <div>
+              <div style="font-size:13px;font-weight:700">Cycle 2024–2025</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:2px">13 periods completed &middot; Cycle closed</div>
+            </div>
+            <button class="btn btn-primary btn-sm">&#43; Start New Cycle</button>
+          </div>
+          <table class="period-table">
+            <thead><tr>
+              <th>#</th><th>Month</th><th>Status</th><th>Total Deposits</th><th>Total Profit</th><th>Loans</th><th>Action</th>
+            </tr></thead>
+            <tbody id="periodsTable"></tbody>
+          </table>
+        </div>
+        <div class="sp-footer">
+          <span style="font-size:12px;color:var(--muted)">Closed periods cannot be edited without admin override</span>
+          <button class="btn btn-outline btn-sm">Open New Period</button>
+        </div>
+      </div>
+
+      <!-- ACCESS & ROLES -->
+      <div class="s-panel" id="panel-access">
+        <div class="sp-header">
+          <div class="sp-title">Access &amp; Roles</div>
+          <div class="sp-sub">Control what each member can see and do</div>
+        </div>
+        <div class="sp-body">
+          <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
+            <button class="btn btn-primary btn-sm">&#43; Invite Member</button>
+          </div>
+          <table class="access-table">
+            <thead><tr>
+              <th>Member</th><th>Email / Phone</th><th>Role</th><th>Joined</th><th>Last Login</th><th>Action</th>
+            </tr></thead>
+            <tbody>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:10px">
+                  <div style="width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#1B5FE0,#0891B2);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;flex-shrink:0">M1</div>
+                  <div style="font-size:13px;font-weight:600">Member One</div>
+                </div></td>
+                <td style="color:var(--muted);font-size:12px">+250 788 111 001</td>
+                <td><span class="role-badge r-admin">Treasurer</span></td>
+                <td style="color:var(--muted);font-size:12px">Jan 2024</td>
+                <td style="color:var(--muted);font-size:12px">Today</td>
+                <td><button class="btn btn-outline btn-sm">Edit role</button></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:10px">
+                  <div style="width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#7C3AED,#DB2777);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;flex-shrink:0">M2</div>
+                  <div style="font-size:13px;font-weight:600">Member Two</div>
+                </div></td>
+                <td style="color:var(--muted);font-size:12px">+250 788 111 002</td>
+                <td><span class="role-badge r-admin">Secretary</span></td>
+                <td style="color:var(--muted);font-size:12px">Jan 2024</td>
+                <td style="color:var(--muted);font-size:12px">3 days ago</td>
+                <td><button class="btn btn-outline btn-sm">Edit role</button></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:10px">
+                  <div style="width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#059669,#0891B2);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;flex-shrink:0">M3</div>
+                  <div style="font-size:13px;font-weight:600">Member Three</div>
+                </div></td>
+                <td style="color:var(--muted);font-size:12px">+250 788 111 003</td>
+                <td><span class="role-badge r-member">Member</span></td>
+                <td style="color:var(--muted);font-size:12px">Jan 2024</td>
+                <td style="color:var(--muted);font-size:12px">1 week ago</td>
+                <td><button class="btn btn-outline btn-sm">Edit role</button></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:10px">
+                  <div style="width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#D97706,#DC2626);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;flex-shrink:0">M4</div>
+                  <div style="font-size:13px;font-weight:600">Member Four</div>
+                </div></td>
+                <td style="color:var(--muted);font-size:12px">+250 788 111 004</td>
+                <td><span class="role-badge r-admin">Chairman</span></td>
+                <td style="color:var(--muted);font-size:12px">Jan 2024</td>
+                <td style="color:var(--muted);font-size:12px">2 days ago</td>
+                <td><button class="btn btn-outline btn-sm">Edit role</button></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:10px">
+                  <div style="width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#DC2626,#7C3AED);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;flex-shrink:0">M5</div>
+                  <div style="font-size:13px;font-weight:600">Member Five</div>
+                </div></td>
+                <td style="color:var(--muted);font-size:12px">+250 788 111 005</td>
+                <td><span class="role-badge r-member">Member</span></td>
+                <td style="color:var(--muted);font-size:12px">Jan 2024</td>
+                <td style="color:var(--muted);font-size:12px">5 days ago</td>
+                <td><button class="btn btn-outline btn-sm">Edit role</button></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="form-section" style="margin-top:24px">
+            <div class="fs-title">Role Permissions</div>
+            <div class="toggle-row">
+              <div class="toggle-info"><div class="tl">Members can view all transactions</div><div class="ts">If off, members only see their own records</div></div>
+              <label class="toggle"><input type="checkbox"><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info"><div class="tl">Members can view loan details of others</div><div class="ts">Show outstanding balances to all members</div></div>
+              <label class="toggle"><input type="checkbox"><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info"><div class="tl">Secretary can add transactions</div><div class="ts">Allow secretary role to record deposits and amande</div></div>
+              <label class="toggle"><input type="checkbox" checked><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+          </div>
+        </div>
+        <div class="sp-footer">
+          <span style="font-size:12px;color:var(--muted)">Role changes take effect immediately</span>
+          <button class="btn btn-primary btn-sm" onclick="saveSettings()">Save Access Settings</button>
+        </div>
+      </div>
+
+      <!-- NOTIFICATIONS -->
+      <div class="s-panel" id="panel-notifications">
+        <div class="sp-header">
+          <div class="sp-title">Notifications</div>
+          <div class="sp-sub">Choose when and how members get notified</div>
+        </div>
+        <div class="sp-body">
+          <div class="form-section">
+            <div class="fs-title">Email Notifications</div>
+            <div class="toggle-row">
+              <div class="toggle-info"><div class="tl">Deposit confirmation</div><div class="ts">Email member when their deposit is recorded</div></div>
+              <label class="toggle"><input type="checkbox" checked><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info"><div class="tl">Loan approval</div><div class="ts">Email member when their loan is approved and disbursed</div></div>
+              <label class="toggle"><input type="checkbox" checked><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info"><div class="tl">Monthly period summary</div><div class="ts">Send all members a period-end statement</div></div>
+              <label class="toggle"><input type="checkbox" checked><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info"><div class="tl">Amande notice</div><div class="ts">Notify member when a penalty is recorded against them</div></div>
+              <label class="toggle"><input type="checkbox"><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+          </div>
+          <div class="form-section">
+            <div class="fs-title">SMS Notifications</div>
+            <div class="toggle-row">
+              <div class="toggle-info"><div class="tl">SMS deposit reminder</div><div class="ts">Send SMS 3 days before period closes</div></div>
+              <label class="toggle"><input type="checkbox" checked><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info"><div class="tl">SMS loan due reminder</div><div class="ts">Remind member 7 days before loan payment due</div></div>
+              <label class="toggle"><input type="checkbox" checked><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+          </div>
+          <div class="form-section">
+            <div class="fs-title">Admin Alerts</div>
+            <div class="toggle-row">
+              <div class="toggle-info"><div class="tl">Missing deposit alert</div><div class="ts">Alert admin when a member misses a deposit deadline</div></div>
+              <label class="toggle"><input type="checkbox" checked><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info"><div class="tl">Overdue loan alert</div><div class="ts">Alert admin when a loan repayment is 7+ days late</div></div>
+              <label class="toggle"><input type="checkbox" checked><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+          </div>
+        </div>
+        <div class="sp-footer">
+          <span style="font-size:12px;color:var(--muted)">SMS charges apply per message</span>
+          <button class="btn btn-primary btn-sm" onclick="saveSettings()">Save Notification Settings</button>
+        </div>
+      </div>
+
+      <!-- ACCOUNT -->
+      <div class="s-panel" id="panel-account">
+        <div class="sp-header">
+          <div class="sp-title">My Account</div>
+          <div class="sp-sub">Personal profile and security settings</div>
+        </div>
+        <div class="sp-body">
+          <div class="form-section">
+            <div class="fs-title">Profile</div>
+            <div class="form-grid">
+              <div class="form-group"><label>Full Name</label><input class="form-control" value="Administrator"></div>
+              <div class="form-group"><label>Email</label><input class="form-control" type="email" value="admin@ikibina.com"></div>
+              <div class="form-group"><label>Phone</label><input class="form-control" type="tel" value="+250 788 000 000"></div>
+              <div class="form-group"><label>Role</label><input class="form-control" value="Super Admin" disabled></div>
+            </div>
+          </div>
+          <div class="form-section">
+            <div class="fs-title">Change Password</div>
+            <div class="form-grid">
+              <div class="form-group full"><label>Current Password</label><input class="form-control" type="password" placeholder="••••••••"></div>
+              <div class="form-group"><label>New Password</label><input class="form-control" type="password" placeholder="••••••••"></div>
+              <div class="form-group"><label>Confirm Password</label><input class="form-control" type="password" placeholder="••••••••"></div>
+            </div>
+          </div>
+          <div class="form-section">
+            <div class="fs-title">Security</div>
+            <div class="toggle-row">
+              <div class="toggle-info"><div class="tl">Two-factor authentication</div><div class="ts">Require OTP on each login via SMS</div></div>
+              <label class="toggle"><input type="checkbox"><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info"><div class="tl">Login activity emails</div><div class="ts">Get notified of new logins to your account</div></div>
+              <label class="toggle"><input type="checkbox" checked><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+            </div>
+          </div>
+        </div>
+        <div class="sp-footer">
+          <span style="font-size:12px;color:var(--muted)">Password must be at least 8 characters</span>
+          <button class="btn btn-primary btn-sm" onclick="saveSettings()">Update Account</button>
+        </div>
+      </div>
+
+      <!-- DANGER ZONE -->
+      <div class="s-panel" id="panel-danger">
+        <div class="sp-header">
+          <div class="sp-title" style="color:var(--red)">&#9888; Danger Zone</div>
+          <div class="sp-sub">Irreversible actions — proceed with caution</div>
+        </div>
+        <div class="sp-body" style="display:flex;flex-direction:column;gap:16px">
+          <div class="danger-zone">
+            <div class="dz-info">
+              <div class="dz-title">Reset Period Data</div>
+              <div class="dz-sub">Delete all transaction records for a specific period. This cannot be undone.</div>
+            </div>
+            <button class="btn btn-red btn-sm" onclick="confirmDanger('reset period data')">Reset Period</button>
+          </div>
+          <div class="danger-zone">
+            <div class="dz-info">
+              <div class="dz-title">Remove a Member</div>
+              <div class="dz-sub">Permanently remove a member and their transaction history from this group.</div>
+            </div>
+            <button class="btn btn-red btn-sm" onclick="confirmDanger('remove member')">Remove Member</button>
+          </div>
+          <div class="danger-zone">
+            <div class="dz-info">
+              <div class="dz-title">Archive Organisation</div>
+              <div class="dz-sub">Mark this organisation as inactive. Data is preserved but no new records can be added.</div>
+            </div>
+            <button class="btn btn-red btn-sm" onclick="confirmDanger('archive this organisation')">Archive Org</button>
+          </div>
+          <div class="danger-zone" style="border-color:#DC2626">
+            <div class="dz-info">
+              <div class="dz-title">Delete Organisation</div>
+              <div class="dz-sub">Permanently delete Group A Savings and all its data. This action is irreversible.</div>
+            </div>
+            <button class="btn btn-sm" style="background:var(--red);color:#fff" onclick="confirmDanger('permanently delete this organisation and ALL its data')">Delete Org</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /settings-main -->
+  </div><!-- /content -->
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // Periods data
+  const periods = [
+    {n:1,m:'January 2024',status:'Closed',deposits:230000,profit:113500,loans:2270000},
+    {n:2,m:'February 2024',status:'Closed',deposits:210000,profit:126425,loans:250000},
+    {n:3,m:'March 2024',status:'Closed',deposits:240000,profit:132296,loans:1000000},
+    {n:4,m:'April 2024',status:'Closed',deposits:220000,profit:122677,loans:1100000},
+    {n:5,m:'May 2024',status:'Closed',deposits:230000,profit:113477,loans:0},
+    {n:6,m:'June 2024',status:'Closed',deposits:295000,profit:170346,loans:2900000},
+    {n:7,m:'July 2024',status:'Closed',deposits:210000,profit:219552,loans:1950000},
+    {n:8,m:'August 2024',status:'Closed',deposits:210000,profit:242655,loans:700000},
+    {n:9,m:'September 2024',status:'Closed',deposits:250000,profit:279929,loans:3760000},
+    {n:10,m:'October 2024',status:'Closed',deposits:130000,profit:256032,loans:1300000},
+    {n:11,m:'November 2024',status:'Closed',deposits:50000,profit:226333,loans:0},
+    {n:12,m:'December 2024',status:'Closed',deposits:0,profit:214450,loans:0},
+    {n:13,m:'Annual Close 2025',status:'Closed',deposits:0,profit:0,loans:0},
+  ];
+
+  function renderPeriods(){
+    document.getElementById('periodsTable').innerHTML = periods.map(p=>`
+      <tr>
+        <td style="color:var(--muted);font-size:12px">P${p.n}</td>
+        <td style="font-weight:600">${p.m}</td>
+        <td><span style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;background:#DCFCE7;color:#15803D">${p.status}</span></td>
+        <td style="font-variant-numeric:tabular-nums">${p.deposits>0?p.deposits.toLocaleString()+' RWF':'—'}</td>
+        <td style="font-variant-numeric:tabular-nums;color:var(--teal)">${p.profit>0?p.profit.toLocaleString()+' RWF':'—'}</td>
+        <td style="font-variant-numeric:tabular-nums;color:var(--red)">${p.loans>0?p.loans.toLocaleString()+' RWF':'—'}</td>
+        <td><button class="btn btn-outline btn-sm">View</button></td>
+      </tr>
+    `).join('');
+  }
+
+  function switchPanel(id, btn){
+    document.querySelectorAll('.s-panel').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('.sn-link').forEach(l=>l.classList.remove('active'));
+    document.getElementById('panel-'+id).classList.add('active');
+    btn.classList.add('active');
+    if(id==='periods') renderPeriods();
+  }
+
+  function saveSettings(){
+    showToast('Settings saved successfully!', 'success');
+  }
+
+  function confirmDanger(action){
+    if(confirm(`Are you sure you want to ${action}? This cannot be undone.`)){
+      showToast(`Action: "${action}" — requires admin confirmation.`, 'error');
+    }
+  }
+
+  function showToast(msg, type='success'){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast '+type+' show';
+    setTimeout(()=>t.classList.remove('show'), 3500);
+  }
+
+  renderPeriods();
+</script>
+</body>
+</html>

@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Super Admin — Ikibina.com</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    :root{
+      --navy:#0D1E35;--navy2:#162D50;--blue:#1B5FE0;--blue-light:#EBF2FF;
+      --teal:#0891B2;--green:#059669;--amber:#D97706;--red:#DC2626;--purple:#7C3AED;
+      --bg:#0A1626;--panel:#0F1F38;--border-d:rgba(255,255,255,0.08);
+      --white:#FFFFFF;--text:#E8EEF7;--muted:#8FA3BF;--light:#5C7193;--sidebar:240px;
+    }
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh}
+
+    /* ── SIDEBAR ── */
+    .sidebar{width:var(--sidebar);min-height:100vh;background:#070F1C;border-right:1px solid var(--border-d);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:50}
+    .sb-logo{padding:20px 20px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border-d)}
+    .logo-circle{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#7C3AED,#1B5FE0);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#fff;flex-shrink:0}
+    .logo-name{font-weight:700;font-size:15px;color:#fff}
+    .role-pill{margin:12px 12px 4px;background:rgba(124,58,237,0.18);border:1px solid rgba(124,58,237,0.4);border-radius:10px;padding:8px 12px;display:flex;align-items:center;gap:8px}
+    .role-pill .rp-dot{width:7px;height:7px;border-radius:50%;background:#A78BFA}
+    .role-pill .rp-text{font-size:11px;color:#C4B5FD;font-weight:700;text-transform:uppercase;letter-spacing:0.5px}
+    .sb-nav{flex:1;padding:8px 12px;display:flex;flex-direction:column;gap:2px}
+    .sb-section{font-size:10px;color:var(--light);font-weight:700;text-transform:uppercase;letter-spacing:0.8px;padding:16px 8px 6px}
+    .sb-link{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;text-decoration:none;color:var(--muted);font-size:13px;font-weight:500;transition:all .15s;cursor:pointer;border:none;background:none;width:100%;text-align:left;font-family:inherit}
+    .sb-link:hover{background:rgba(255,255,255,0.06);color:#fff}
+    .sb-link.active{background:linear-gradient(135deg,#7C3AED,#1B5FE0);color:#fff}
+    .sb-link .icon{font-size:15px;width:20px;text-align:center}
+    .sb-link .badge{margin-left:auto;background:rgba(255,255,255,0.12);font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px}
+    .sb-bottom{padding:12px;border-top:1px solid var(--border-d)}
+    .sb-user{display:flex;align-items:center;gap:10px;padding:8px}
+    .sb-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#7C3AED,#DB2777);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+    .sb-user-info .name{font-size:12px;font-weight:600;color:#fff}
+    .sb-user-info .role{font-size:11px;color:var(--light)}
+    .switch-role{margin-top:8px;width:100%;padding:8px;border-radius:8px;background:rgba(255,255,255,0.05);border:1px solid var(--border-d);color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s}
+    .switch-role:hover{background:rgba(255,255,255,0.1);color:#fff}
+
+    /* ── MAIN ── */
+    .main{margin-left:var(--sidebar);flex:1;display:flex;flex-direction:column;min-height:100vh}
+    .topbar{background:rgba(10,22,38,0.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--border-d);padding:0 32px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:40}
+    .topbar-left .t-title{font-size:17px;font-weight:700;color:#fff}
+    .topbar-left .t-sub{font-size:12px;color:var(--muted)}
+    .topbar-right{display:flex;align-items:center;gap:10px}
+    .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none;font-family:inherit;transition:all .15s}
+    .btn-outline{background:transparent;color:var(--text);border:1.5px solid var(--border-d)}.btn-outline:hover{border-color:var(--purple);color:#fff}
+    .btn-primary{background:linear-gradient(135deg,#7C3AED,#1B5FE0);color:#fff}.btn-primary:hover{opacity:0.9}
+    .btn-sm{padding:6px 14px;font-size:12px}
+    .content{padding:28px 32px;flex:1}
+    .page{display:none}.page.active{display:block}
+
+    /* ── STAT CARDS ── */
+    .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+    .card{background:var(--panel);border-radius:14px;padding:20px 22px;border:1px solid var(--border-d);position:relative;overflow:hidden}
+    .card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+    .card.c-purple::before{background:var(--purple)}
+    .card.c-blue::before{background:var(--blue)}
+    .card.c-green::before{background:var(--green)}
+    .card.c-teal::before{background:var(--teal)}
+    .card-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px}
+    .card-val{font-size:26px;font-weight:800;color:#fff;letter-spacing:-0.5px}
+    .card-sub{font-size:12px;color:var(--muted);margin-top:4px}
+    .card-change{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;margin-top:6px;padding:3px 8px;border-radius:10px;background:rgba(5,150,105,0.18);color:#34D399}
+    .card-icon{position:absolute;right:18px;top:18px;font-size:24px;opacity:0.2}
+
+    /* ── GRID ── */
+    .grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-bottom:24px}
+
+    /* ── PANEL ── */
+    .panel{background:var(--panel);border-radius:14px;border:1px solid var(--border-d);overflow:hidden;margin-bottom:24px}
+    .panel-head{padding:18px 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border-d)}
+    .panel-title{font-size:14px;font-weight:700;color:#fff}
+    .panel-sub{font-size:12px;color:var(--muted);margin-top:2px}
+    .panel-body{padding:22px}
+
+    /* ── ORG CARDS ── */
+    .org-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+    .org-card{background:var(--panel);border:1px solid var(--border-d);border-radius:16px;overflow:hidden;transition:all .2s;cursor:pointer}
+    .org-card:hover{transform:translateY(-3px);border-color:var(--purple);box-shadow:0 16px 40px rgba(124,58,237,0.2)}
+    .oc-head{padding:20px;display:flex;align-items:flex-start;gap:14px;border-bottom:1px solid var(--border-d)}
+    .oc-av{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+    .oc-name{font-size:15px;font-weight:700;color:#fff}
+    .oc-type{font-size:12px;color:var(--muted);margin-top:2px}
+    .oc-status{margin-left:auto;font-size:10px;font-weight:700;padding:4px 10px;border-radius:20px}
+    .s-active{background:rgba(5,150,105,0.2);color:#34D399}
+    .s-pending{background:rgba(217,119,6,0.2);color:#FBBF24}
+    .oc-stats{padding:16px 20px;display:grid;grid-template-columns:repeat(3,1fr)}
+    .oc-stat{text-align:center}
+    .oc-stat+.oc-stat{border-left:1px solid var(--border-d)}
+    .ocs-val{font-size:16px;font-weight:800;color:#fff}
+    .ocs-label{font-size:10px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:0.4px}
+    .oc-foot{padding:12px 20px;background:rgba(255,255,255,0.02);font-size:12px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border-d)}
+    .oc-open{font-size:12px;font-weight:700;color:#A78BFA}
+
+    /* ── TABLE ── */
+    table{width:100%;border-collapse:collapse}
+    th{padding:10px 22px;text-align:left;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;background:rgba(255,255,255,0.02);border-bottom:1px solid var(--border-d)}
+    td{padding:13px 22px;font-size:13px;color:var(--text);border-bottom:1px solid var(--border-d)}
+    tr:last-child td{border-bottom:none}
+    tr:hover td{background:rgba(255,255,255,0.03)}
+    .td-num{font-variant-numeric:tabular-nums;font-weight:500}
+    .td-muted{color:var(--muted)}
+    .badge{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px}
+
+    /* ── ACTIVITY ── */
+    .activity-item{display:flex;align-items:flex-start;gap:14px;padding:14px 22px;border-bottom:1px solid var(--border-d)}
+    .activity-item:last-child{border-bottom:none}
+    .act-icon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+    .act-body{flex:1}
+    .act-title{font-size:13px;font-weight:600;color:#fff}
+    .act-sub{font-size:12px;color:var(--muted);margin-top:2px}
+    .act-time{font-size:11px;color:var(--light)}
+
+    /* ── LOCKED NOTE ── */
+    .locked-note{background:rgba(124,58,237,0.1);border:1px solid rgba(124,58,237,0.3);border-radius:12px;padding:16px 20px;display:flex;align-items:center;gap:14px;margin-bottom:24px}
+    .ln-icon{font-size:22px}
+    .ln-text{font-size:13px;color:var(--text)}
+    .ln-text strong{color:#C4B5FD}
+
+    /* ── MODAL ── */
+    .modal-overlay{position:fixed;inset:0;background:rgba(5,10,20,0.7);backdrop-filter:blur(4px);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+    .modal-overlay.open{opacity:1;pointer-events:all}
+    .modal{background:var(--panel);border:1px solid var(--border-d);border-radius:18px;width:100%;max-width:480px;box-shadow:0 32px 80px rgba(0,0,0,0.5);overflow:hidden;transform:translateY(20px);transition:transform .25s}
+    .modal-overlay.open .modal{transform:translateY(0)}
+    .modal-header{padding:22px 26px 16px;border-bottom:1px solid var(--border-d);display:flex;align-items:center;justify-content:space-between}
+    .modal-title{font-size:16px;font-weight:700;color:#fff}
+    .modal-close{width:28px;height:28px;border-radius:7px;border:none;background:rgba(255,255,255,0.08);color:#fff;cursor:pointer;font-size:14px}
+    .modal-body{padding:22px 26px}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+    .form-group{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+    .form-group label{font-size:11px;font-weight:700;color:var(--text);text-transform:uppercase;letter-spacing:0.4px}
+    .form-group input,.form-group select{padding:10px 13px;border:1.5px solid var(--border-d);border-radius:8px;font-size:13px;font-family:inherit;color:#fff;outline:none;transition:border .15s;background:rgba(255,255,255,0.04)}
+    .form-group input:focus,.form-group select:focus{border-color:var(--purple)}
+    .form-group select option{background:var(--panel)}
+    .modal-footer{padding:14px 26px 22px;display:flex;gap:10px;justify-content:flex-end}
+
+    .toast{position:fixed;bottom:24px;right:24px;background:linear-gradient(135deg,#7C3AED,#1B5FE0);color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,0.4);z-index:999;transform:translateY(80px);opacity:0;transition:all .3s}
+    .toast.show{transform:translateY(0);opacity:1}
+
+    @media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.org-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="logo-circle">IK</div>
+    <span class="logo-name">Ikibina.com</span>
+  </div>
+  <div class="role-pill">
+    <span class="rp-dot"></span>
+    <span class="rp-text">Super Admin</span>
+  </div>
+  <nav class="sb-nav">
+    <span class="sb-section">Platform</span>
+    <button class="sb-link active" onclick="navigate('overview',this)"><span class="icon">&#9737;</span> Platform Overview</button>
+    <button class="sb-link" onclick="navigate('orgs',this)"><span class="icon">&#127970;</span> Organisations <span class="badge">3</span></button>
+    <button class="sb-link" onclick="navigate('activity',this)"><span class="icon">&#128338;</span> Activity Log</button>
+    <button class="sb-link" onclick="navigate('billing',this)"><span class="icon">&#128179;</span> Billing &amp; Plans</button>
+    <span class="sb-section">System</span>
+    <button class="sb-link" onclick="showToast('Platform settings')"><span class="icon">&#9881;</span> Platform Settings</button>
+    <button class="sb-link" onclick="window.location='index.html'"><span class="icon">&#127968;</span> Website</button>
+  </nav>
+  <div class="sb-bottom">
+    <div class="sb-user">
+      <div class="sb-avatar">SA</div>
+      <div class="sb-user-info">
+        <div class="name">System Admin</div>
+        <div class="role">Super Administrator</div>
+      </div>
+    </div>
+    <button class="switch-role" onclick="window.location='login.html'">&#8644; Switch role</button>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="t-title" id="pageTitle">Platform Overview</div>
+      <div class="t-sub">Manage all ikimina organisations on Ikibina.com</div>
+    </div>
+    <div class="topbar-right">
+      <button class="btn btn-outline btn-sm">&#128202; Platform Report</button>
+      <button class="btn btn-primary btn-sm" onclick="openModal()">&#43; Add Organisation</button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- ════ OVERVIEW ════ -->
+    <div class="page active" id="page-overview">
+      <div class="locked-note">
+        <span class="ln-icon">&#128274;</span>
+        <span class="ln-text"><strong>Super Admin scope:</strong> You manage organisations and platform operations. Individual member deposits and transactions are private to each organisation's own admin.</span>
+      </div>
+
+      <div class="cards">
+        <div class="card c-purple">
+          <div class="card-icon">&#127970;</div>
+          <div class="card-label">Total Organisations</div>
+          <div class="card-val">3</div>
+          <div class="card-sub">2 active · 1 pending</div>
+          <span class="card-change">&#8679; +1 this month</span>
+        </div>
+        <div class="card c-blue">
+          <div class="card-icon">&#128101;</div>
+          <div class="card-label">Total Members</div>
+          <div class="card-val">12</div>
+          <div class="card-sub">Across all groups</div>
+          <span class="card-change">&#8679; +3 this month</span>
+        </div>
+        <div class="card c-green">
+          <div class="card-icon">&#128176;</div>
+          <div class="card-label">Funds Managed</div>
+          <div class="card-val">19.4M</div>
+          <div class="card-sub">RWF platform-wide</div>
+          <span class="card-change">&#8679; +12% this cycle</span>
+        </div>
+        <div class="card c-teal">
+          <div class="card-icon">&#128200;</div>
+          <div class="card-label">Total Profit</div>
+          <div class="card-val">2.8M</div>
+          <div class="card-sub">RWF combined</div>
+          <span class="card-change">&#8679; Healthy</span>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="panel">
+          <div class="panel-head"><div><div class="panel-title">Funds by Organisation</div><div class="panel-sub">Deposits managed per group (RWF)</div></div></div>
+          <div class="panel-body"><canvas id="orgChart" height="200"></canvas></div>
+        </div>
+        <div class="panel" style="padding:0">
+          <div class="panel-head"><div class="panel-title">Platform Activity</div></div>
+          <div id="activityFeed"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">All Organisations</div><button class="btn btn-outline btn-sm" onclick="navigate('orgs',document.querySelectorAll('.sb-link')[1])">View all</button></div>
+        <table>
+          <thead><tr><th>Organisation</th><th>Type</th><th>Members</th><th>Funds (RWF)</th><th>Plan</th><th>Status</th></tr></thead>
+          <tbody id="orgTableMini"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ════ ORGANISATIONS ════ -->
+    <div class="page" id="page-orgs">
+      <div class="org-grid" id="orgGrid"></div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">Organisation Directory</div></div>
+        <table>
+          <thead><tr><th>Organisation</th><th>Admin</th><th>Members</th><th>Funds (RWF)</th><th>Profit (RWF)</th><th>Founded</th><th>Status</th></tr></thead>
+          <tbody id="orgTableFull"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ════ ACTIVITY LOG ════ -->
+    <div class="page" id="page-activity">
+      <div class="panel" style="padding:0">
+        <div class="panel-head"><div><div class="panel-title">Platform Activity Log</div><div class="panel-sub">Organisation-level events only — member data stays private</div></div></div>
+        <div id="activityFull"></div>
+      </div>
+    </div>
+
+    <!-- ════ BILLING ════ -->
+    <div class="page" id="page-billing">
+      <div class="cards" style="grid-template-columns:repeat(3,1fr)">
+        <div class="card c-green"><div class="card-label">Monthly Revenue</div><div class="card-val">20,000</div><div class="card-sub">RWF from subscriptions</div></div>
+        <div class="card c-blue"><div class="card-label">Paying Orgs</div><div class="card-val">2</div><div class="card-sub">of 3 total</div></div>
+        <div class="card c-purple"><div class="card-label">On Free Plan</div><div class="card-val">1</div><div class="card-sub">Group C</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">Subscriptions</div></div>
+        <table>
+          <thead><tr><th>Organisation</th><th>Plan</th><th>Price / month</th><th>Next Billing</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td style="font-weight:600;color:#fff">Group A Savings</td><td>Group</td><td class="td-num">5,000 RWF</td><td class="td-muted">Jul 1, 2025</td><td><span class="badge s-active">Active</span></td></tr>
+            <tr><td style="font-weight:600;color:#fff">Group B Savings Club</td><td>Federation</td><td class="td-num">15,000 RWF</td><td class="td-muted">Jul 1, 2025</td><td><span class="badge s-active">Active</span></td></tr>
+            <tr><td style="font-weight:600;color:#fff">Group C</td><td>Starter</td><td class="td-num">Free</td><td class="td-muted">—</td><td><span class="badge s-pending">Trial</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- Add Org Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">&#43; Register Organisation</div>
+      <button class="modal-close" onclick="closeModal()">&#10005;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Organisation Name</label><input id="orgName" placeholder="e.g. Group D"></div>
+        <div class="form-group"><label>Short Code</label><input placeholder="GRD"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Admin Name</label><input placeholder="Group chairman"></div>
+        <div class="form-group"><label>Plan</label><select><option>Starter (Free)</option><option>Group</option><option>Federation</option></select></div>
+      </div>
+      <div class="form-group"><label>Admin Email</label><input type="email" placeholder="admin@group.rw"></div>
+      <div class="form-group"><label>District</label><input placeholder="Kigali"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline btn-sm" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="addOrg()">Create Organisation</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const orgs=[
+    {id:'GRA',name:'Group A Savings',type:'Savings Group',admin:'Member Four',emoji:'💰',color:'linear-gradient(135deg,#1B5FE0,#0891B2)',members:5,funds:4175000,profit:2217672,plan:'Group',status:'Active',founded:'Jan 2024'},
+    {id:'GRB',name:'Group B Savings Club',type:'Investment Club',admin:'Admin B',emoji:'🌱',color:'linear-gradient(135deg,#059669,#0891B2)',members:4,funds:2400000,profit:380000,plan:'Federation',status:'Active',founded:'Mar 2024'},
+    {id:'GRC',name:'Group C',type:'Savings Group',admin:'Admin C',emoji:'🏦',color:'linear-gradient(135deg,#D97706,#DC2626)',members:3,funds:600000,profit:0,plan:'Starter',status:'Pending',founded:'Jan 2025'},
+  ];
+  let charts={};
+
+  function renderOrgGrid(){
+    document.getElementById('orgGrid').innerHTML=orgs.map(o=>`
+      <div class="org-card" onclick="showToast('Opening ${o.name} (managed by its own admin)')">
+        <div class="oc-head">
+          <div class="oc-av" style="background:${o.color}">${o.emoji}</div>
+          <div><div class="oc-name">${o.name}</div><div class="oc-type">${o.type}</div></div>
+          <span class="oc-status ${o.status==='Active'?'s-active':'s-pending'}">${o.status}</span>
+        </div>
+        <div class="oc-stats">
+          <div class="oc-stat"><div class="ocs-val">${o.members}</div><div class="ocs-label">Members</div></div>
+          <div class="oc-stat"><div class="ocs-val">${(o.funds/1000000).toFixed(1)}M</div><div class="ocs-label">Funds</div></div>
+          <div class="oc-stat"><div class="ocs-val">${o.profit>0?(o.profit/1000).toFixed(0)+'K':'—'}</div><div class="ocs-label">Profit</div></div>
+        </div>
+        <div class="oc-foot"><span>&#128197; ${o.founded} · ${o.plan} plan</span><span class="oc-open">Manage →</span></div>
+      </div>
+    `).join('');
+  }
+
+  function renderTables(){
+    const mini=orgs.map(o=>`
+      <tr onclick="showToast('${o.name}')">
+        <td style="font-weight:600;color:#fff">${o.name}</td>
+        <td class="td-muted">${o.type}</td>
+        <td class="td-num">${o.members}</td>
+        <td class="td-num">${o.funds.toLocaleString()}</td>
+        <td><span class="badge" style="background:rgba(124,58,237,0.18);color:#C4B5FD">${o.plan}</span></td>
+        <td><span class="badge ${o.status==='Active'?'s-active':'s-pending'}">${o.status}</span></td>
+      </tr>`).join('');
+    document.getElementById('orgTableMini').innerHTML=mini;
+
+    document.getElementById('orgTableFull').innerHTML=orgs.map(o=>`
+      <tr>
+        <td style="font-weight:600;color:#fff">${o.name}</td>
+        <td class="td-muted">${o.admin}</td>
+        <td class="td-num">${o.members}</td>
+        <td class="td-num">${o.funds.toLocaleString()}</td>
+        <td class="td-num" style="color:#34D399">${o.profit>0?o.profit.toLocaleString():'—'}</td>
+        <td class="td-muted">${o.founded}</td>
+        <td><span class="badge ${o.status==='Active'?'s-active':'s-pending'}">${o.status}</span></td>
+      </tr>`).join('');
+  }
+
+  function renderActivity(){
+    const acts=[
+      {icon:'🏢',bg:'rgba(124,58,237,0.2)',title:'New organisation registered',sub:'Group C · Starter plan',time:'2 days ago'},
+      {icon:'💳',bg:'rgba(5,150,105,0.2)',title:'Subscription renewed',sub:'Group B Savings Club · Federation',time:'4 days ago'},
+      {icon:'👤',bg:'rgba(27,95,224,0.2)',title:'Admin invited',sub:'Group A added a new secretary',time:'1 week ago'},
+      {icon:'📦',bg:'rgba(8,145,178,0.2)',title:'Period closed',sub:'Group A · Period 13 archived',time:'1 week ago'},
+      {icon:'⬆️',bg:'rgba(217,119,6,0.2)',title:'Plan upgraded',sub:'Group B moved Group → Federation',time:'2 weeks ago'},
+    ];
+    const html=acts.map(a=>`
+      <div class="activity-item">
+        <div class="act-icon" style="background:${a.bg}">${a.icon}</div>
+        <div class="act-body"><div class="act-title">${a.title}</div><div class="act-sub">${a.sub}</div></div>
+        <div class="act-time">${a.time}</div>
+      </div>`).join('');
+    document.getElementById('activityFeed').innerHTML=html;
+    document.getElementById('activityFull').innerHTML=html+html;
+  }
+
+  function buildChart(){
+    if(charts.org) return;
+    charts.org=new Chart(document.getElementById('orgChart').getContext('2d'),{
+      type:'bar',
+      data:{labels:orgs.map(o=>o.name.split(' ')[0]),datasets:[{label:'Funds (RWF)',data:orgs.map(o=>o.funds),backgroundColor:['rgba(27,95,224,0.8)','rgba(5,150,105,0.8)','rgba(217,119,6,0.8)'],borderRadius:6}]},
+      options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'#8FA3BF',font:{family:'Inter',size:11}}},y:{grid:{color:'rgba(255,255,255,0.06)'},ticks:{color:'#8FA3BF',font:{family:'Inter',size:11},callback:v=>(v/1000000)+'M'}}}}
+    });
+  }
+
+  function navigate(page,el){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('.sb-link').forEach(l=>l.classList.remove('active'));
+    document.getElementById('page-'+page).classList.add('active');
+    if(el) el.classList.add('active');
+    const titles={overview:'Platform Overview',orgs:'Organisations',activity:'Activity Log',billing:'Billing & Plans'};
+    document.getElementById('pageTitle').textContent=titles[page];
+    if(page==='overview') buildChart();
+  }
+
+  function openModal(){document.getElementById('modalOverlay').classList.add('open');}
+  function closeModal(e){if(!e||e.target===document.getElementById('modalOverlay'))document.getElementById('modalOverlay').classList.remove('open');}
+  function addOrg(){
+    const n=document.getElementById('orgName').value.trim();
+    if(!n){alert('Enter organisation name');return;}
+    orgs.push({id:n.substring(0,3).toUpperCase(),name:n,type:'Savings Group',admin:'New Admin',emoji:'🏦',color:'linear-gradient(135deg,#7C3AED,#1B5FE0)',members:0,funds:0,profit:0,plan:'Starter',status:'Pending',founded:'Jun 2025'});
+    renderOrgGrid();renderTables();closeModal();showToast(`${n} registered!`);
+  }
+  function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+
+  renderOrgGrid();renderTables();renderActivity();buildChart();
+</script>
+</body>
+</html>
