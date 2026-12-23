@@ -207,6 +207,7 @@ describe("loan ledger", () => {
       interestOwed: 0,
       principalOwed: 0,
       balance: 0,
+      amandeCharged: 0,
     });
   });
 

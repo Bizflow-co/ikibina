@@ -120,15 +120,27 @@ export function GroupFields({
             required
           />
         </div>
-        <Field
-          id="g-amande"
-          name="lateSavingAmande"
-          label={t.fields.lateSavingAmande}
-          error={errors.lateSavingAmande}
-          inputMode="numeric"
-          defaultValue="0"
-          required
-        />
+        <div className={ui.row}>
+          <Field
+            id="g-amande"
+            name="lateSavingAmande"
+            label={t.fields.lateSavingAmande}
+            error={errors.lateSavingAmande}
+            inputMode="numeric"
+            defaultValue="0"
+            required
+          />
+          <Field
+            id="g-loan-amande"
+            name="loanAmandeRate"
+            label={t.fields.loanAmandeRate}
+            hint={t.fields.loanAmandeRateHint}
+            error={errors.loanAmandeRate}
+            inputMode="decimal"
+            defaultValue="5"
+            required
+          />
+        </div>
       </fieldset>
 
       {withChairman && (

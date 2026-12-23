@@ -8,7 +8,7 @@ import type { GroupInput } from "@/server/group-core";
 
 const e = en.groups.errors;
 
-export type GroupField = "name" | "code" | "start" | "monthlySaving" | "loanRate" | "lateSavingAmande" | "plan";
+export type GroupField = "name" | "code" | "start" | "monthlySaving" | "loanRate" | "lateSavingAmande" | "loanAmandeRate" | "plan";
 
 export function parseGroupForm(
   formData: FormData,
@@ -31,9 +31,11 @@ export function parseGroupForm(
   if (loanRateBp === null) errors.loanRate = e.loanRate;
   const lateSavingAmande = parseAmount(get("lateSavingAmande"));
   if (lateSavingAmande === null) errors.lateSavingAmande = e.amande;
+  const loanAmandeRateBp = percentToBp(get("loanAmandeRate"));
+  if (loanAmandeRateBp === null) errors.loanAmandeRate = e.loanRate;
   if (!planId) errors.plan = e.plan;
 
-  if (Object.keys(errors).length > 0 || !code || monthlySaving === null || loanRateBp === null || lateSavingAmande === null) {
+  if (Object.keys(errors).length > 0 || !code || monthlySaving === null || loanRateBp === null || lateSavingAmande === null || loanAmandeRateBp === null) {
     return { errors };
   }
   return {
@@ -45,6 +47,7 @@ export function parseGroupForm(
       monthlySaving,
       loanRateBp,
       lateSavingAmande,
+      loanAmandeRateBp,
       planId,
     },
   };

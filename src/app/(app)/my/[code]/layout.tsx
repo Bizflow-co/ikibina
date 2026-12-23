@@ -14,7 +14,10 @@ async function MySidebar({ params }: { params: Promise<{ code: string }> }) {
     <Sidebar
       contextLabel={en.nav.organisation}
       contextName={organisation.name}
-      links={[{ href: `/my/${organisation.code}`, label: en.nav.myOverview, icon: "home", exact: true }]}
+      links={[
+        { href: `/my/${organisation.code}`, label: en.nav.myOverview, icon: "home", exact: true },
+        { href: `/my/${organisation.code}/loans`, label: en.nav.myLoans, icon: "bank" },
+      ]}
       accountLinks={[
         { href: "/orgs", label: en.nav.groups, icon: "grid" },
         { href: "/", label: en.nav.website, icon: "globe", exact: true },

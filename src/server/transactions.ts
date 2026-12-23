@@ -4,19 +4,13 @@
 // writes an audit log row in the same database transaction (rules 6 and 7).
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import type { Prisma } from "@/generated/prisma/client";
 import { parseAmount } from "@/lib/format";
 import { en } from "@/messages/en";
 import { requireMembership, requireOrgAdmin, type MembershipContext } from "@/server/access";
 import { prisma } from "@/server/db";
 import { ledgerSelect, toLedger } from "@/server/queries/ledger";
-import {
-  ADMIN_RECORD_TYPES,
-  canConfirm,
-  dateInPeriod,
-  reverseRefusal,
-  statusOnCreate,
-} from "@/server/transaction-policy";
+import { auditView, FieldError, insertRecord, isUniqueError } from "@/server/record-core";
+import { ADMIN_RECORD_TYPES, canConfirm, reverseRefusal, statusOnCreate } from "@/server/transaction-policy";
 
 const t = en.transactions;
 
@@ -48,10 +42,6 @@ function refreshGroup(code: string) {
   revalidatePath(`/my/${code.toUpperCase()}`, "layout");
 }
 
-function isUniqueError(error: unknown): boolean {
-  return typeof error === "object" && error !== null && "code" in error && error.code === "P2002";
-}
-
 interface NewRecord {
   ctx: MembershipContext;
   type: "DEPOSIT" | "BANK_CHARGE";
@@ -68,54 +58,9 @@ interface NewRecord {
 
 /** Shared by admins and members: checks the period, member and date, then saves. */
 async function saveRecord(r: NewRecord): Promise<RecordState> {
-  const orgId = r.ctx.organisation.id;
   const status = statusOnCreate(r.ctx.membership.role, r.source);
   try {
-    await prisma.$transaction(async (tx) => {
-      const period = await tx.period.findFirst({
-        where: { id: r.periodId, organisationId: orgId },
-        select: { id: true, year: true, month: true, status: true },
-      });
-      if (!period) throw new FieldError("period", t.errors.period);
-      if (period.status !== "OPEN") throw new FieldError("period", t.errors.periodClosed);
-      if (!dateInPeriod(r.date, period)) throw new FieldError("date", t.errors.date);
-      if (r.membershipId) {
-        const member = await tx.membership.findFirst({
-          where: { id: r.membershipId, organisationId: orgId, status: "ACTIVE" },
-          select: { id: true },
-        });
-        if (!member) throw new FieldError("member", t.errors.member);
-      }
-      const now = new Date();
-      const created = await tx.transaction.create({
-        data: {
-          organisationId: orgId,
-          periodId: period.id,
-          membershipId: r.membershipId,
-          type: r.type,
-          amount: r.amount,
-          status,
-          paymentMethod: r.method,
-          reference: r.reference,
-          occurredOn: r.date,
-          note: r.note,
-          recordedById: r.ctx.user.id,
-          confirmedById: status === "CONFIRMED" ? r.ctx.user.id : null,
-          confirmedAt: status === "CONFIRMED" ? now : null,
-          idempotencyKey: r.idempotencyKey,
-        },
-      });
-      await tx.auditLog.create({
-        data: {
-          organisationId: orgId,
-          actorId: r.ctx.user.id,
-          action: "transaction.create",
-          entityType: "Transaction",
-          entityId: created.id,
-          after: auditView(created),
-        },
-      });
-    });
+    await prisma.$transaction((tx) => insertRecord(tx, r.ctx, { ...r, status }));
   } catch (error) {
     if (error instanceof FieldError) return { fieldErrors: { [error.field]: error.message } };
     // The same form sent twice (double click): the first one was saved, so this is fine.
@@ -124,35 +69,6 @@ async function saveRecord(r: NewRecord): Promise<RecordState> {
     return { error: t.errors.unknown };
   }
   return { ok: true };
-}
-
-class FieldError extends Error {
-  constructor(
-    readonly field: keyof NonNullable<RecordState["fieldErrors"]>,
-    message: string,
-  ) {
-    super(message);
-  }
-}
-
-function auditView(r: {
-  type: string;
-  amount: number;
-  status: string;
-  membershipId: string | null;
-  periodId: string;
-  occurredOn: Date;
-  reversesId?: string | null;
-}): Prisma.InputJsonObject {
-  return {
-    type: r.type,
-    amount: r.amount,
-    status: r.status,
-    membershipId: r.membershipId,
-    periodId: r.periodId,
-    occurredOn: r.occurredOn.toISOString().slice(0, 10),
-    ...(r.reversesId ? { reversesId: r.reversesId } : {}),
-  };
 }
 
 function readRecordForm(formData: FormData) {
@@ -322,6 +238,7 @@ export async function reverseTransaction(code: string, id: string, reason: strin
           periodId: true,
           paymentMethod: true,
           occurredOn: true,
+          loanRequestId: true,
           period: { select: { status: true } },
           ...ledgerSelect,
         },
@@ -362,6 +279,28 @@ export async function reverseTransaction(code: string, id: string, reason: strin
           reason: why.data,
         },
       });
+      // A reversed loan payout puts its request back to "approved", so the right
+      // amount can be paid out again.
+      if (original.type === "LOAN" && original.loanRequestId) {
+        const reopened = await tx.loanRequest.updateMany({
+          where: { id: original.loanRequestId, organisationId: orgId, status: "PAID_OUT" },
+          data: { status: "APPROVED" },
+        });
+        if (reopened.count === 1) {
+          await tx.auditLog.create({
+            data: {
+              organisationId: orgId,
+              actorId: ctx.user.id,
+              action: "loan.payout-reversed",
+              entityType: "LoanRequest",
+              entityId: original.loanRequestId,
+              before: { status: "PAID_OUT" },
+              after: { status: "APPROVED" },
+              reason: why.data,
+            },
+          });
+        }
+      }
     });
   } catch (error) {
     if (error instanceof ReverseError) return { ok: false, error: t.errors.reverse[error.code] };

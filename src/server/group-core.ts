@@ -18,6 +18,8 @@ export interface GroupInput {
   monthlySaving: number;
   loanRateBp: number;
   lateSavingAmande: number;
+  /** Loan amande rate in basis points. 0 = no loan amande. */
+  loanAmandeRateBp: number;
   planId: string;
 }
 
@@ -66,6 +68,7 @@ export async function createGroupTx(
       loanRateBp: input.loanRateBp,
       monthlySaving: input.monthlySaving,
       lateSavingAmande: input.lateSavingAmande,
+      loanAmandeRateBp: input.loanAmandeRateBp,
       createdById: input.actorId,
     },
   });
@@ -109,6 +112,7 @@ export async function createGroupTx(
         loanRateBp: input.loanRateBp,
         monthlySaving: input.monthlySaving,
         lateSavingAmande: input.lateSavingAmande,
+        loanAmandeRateBp: input.loanAmandeRateBp,
         chairmanUserId: input.chairmanUserId,
       },
     },

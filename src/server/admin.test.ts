@@ -42,7 +42,7 @@ const queries = await import("./queries/admin");
 
 function groupForm(extra: Record<string, string> = {}) {
   const fd = new FormData();
-  const all = { name: "New Group", code: "newgrp", start: "2027-01", monthlySaving: "20,000", loanRate: "5", lateSavingAmande: "1000", ...extra };
+  const all = { name: "New Group", code: "newgrp", start: "2027-01", monthlySaving: "20,000", loanRate: "5", lateSavingAmande: "1000", loanAmandeRate: "5", ...extra };
   for (const [k, v] of Object.entries(all)) fd.set(k, v);
   return fd;
 }

@@ -111,6 +111,9 @@ model User {
   recordedTransactions  Transaction[]          @relation("RecordedBy")
   confirmedTransactions Transaction[]          @relation("ConfirmedBy")
   decidedLoanRequests   LoanRequest[]          @relation("DecidedBy")
+  requestedLoans        LoanRequest[]          @relation("LoanRequestedBy")
+  chairmanApprovals     LoanRequest[]          @relation("ChairmanApproval")
+  treasurerApprovals    LoanRequest[]          @relation("TreasurerApproval")
   createdPenalties      Penalty[]              @relation("PenaltyCreatedBy")
   waivedPenalties       Penalty[]              @relation("PenaltyWaivedBy")
   closedPeriods         Period[]               @relation("PeriodClosedBy")
@@ -227,7 +230,7 @@ model OrganisationSettings {
   monthlySaving       Int
   /// Amande for a late saving, in RWF.
   lateSavingAmande    Int
-  /// Loan amande in basis points. Empty until RULES.md question 1 is answered.
+  /// Loan amande in basis points (RULES.md question 1). 0 = no loan amande.
   loanAmandeRateBp    Int?
   /// Loan limit as a multiple of shares in basis points (30000 = 3x). Empty until question 6.
   loanLimitBp         Int?
@@ -384,8 +387,8 @@ model Transaction {
   reversesId     String?           @unique
   /// Sent by the form, so a double click cannot save the same record twice.
   idempotencyKey String?
-  /// LOAN: the request it pays out.
-  loanRequestId  String?           @unique
+  /// LOAN: the request it pays out. Not unique: a reversed payout can be paid again.
+  loanRequestId  String?
   /// AMANDE: the penalty it pays.
   penaltyId      String?
   /// PAYOUT: the profit share it pays.
@@ -407,6 +410,7 @@ model Transaction {
   @@index([organisationId, membershipId, type, status])
   @@index([organisationId, occurredOn])
   @@index([organisationId, status])
+  @@index([loanRequestId])
   @@map("transaction")
 }
 
@@ -468,24 +472,36 @@ model Penalty {
   @@map("penalty")
 }
 
-/// A member asks for a loan; an admin approves or rejects it; the payout is a
-/// LOAN transaction linked by loanRequestId.
+/// A member asks for a loan. The Chairman and the Treasurer each approve it (RULES.md §6
+/// "Loan approval"); when one of them is the borrower, the other records the board's
+/// decision with a note. The payout is a LOAN transaction linked by loanRequestId.
 model LoanRequest {
-  id             String            @id @default(cuid())
-  organisationId String
-  membershipId   String
-  amount         Int
-  purpose        String?
-  status         LoanRequestStatus @default(PENDING)
-  requestedAt    DateTime          @default(now())
-  decidedById    String?
-  decidedAt      DateTime?
-  decisionNote   String?
+  id                    String            @id @default(cuid())
+  organisationId        String
+  membershipId          String
+  amount                Int
+  purpose               String?
+  status                LoanRequestStatus @default(PENDING)
+  requestedAt           DateTime          @default(now())
+  requestedById         String?
+  chairmanApprovedById  String?
+  chairmanApprovedAt    DateTime?
+  treasurerApprovedById String?
+  treasurerApprovedAt   DateTime?
+  /// Set when the borrower is the Chairman or Treasurer: the board's decision.
+  boardNote             String?
+  /// Who rejected or cancelled, and why.
+  decidedById           String?
+  decidedAt             DateTime?
+  decisionNote          String?
 
-  organisation Organisation @relation(fields: [organisationId], references: [id])
-  membership   Membership   @relation(fields: [membershipId], references: [id])
-  decidedBy    User?        @relation("DecidedBy", fields: [decidedById], references: [id])
-  payout       Transaction?
+  organisation        Organisation  @relation(fields: [organisationId], references: [id])
+  membership          Membership    @relation(fields: [membershipId], references: [id])
+  requestedBy         User?         @relation("LoanRequestedBy", fields: [requestedById], references: [id])
+  chairmanApprovedBy  User?         @relation("ChairmanApproval", fields: [chairmanApprovedById], references: [id])
+  treasurerApprovedBy User?         @relation("TreasurerApproval", fields: [treasurerApprovedById], references: [id])
+  decidedBy           User?         @relation("DecidedBy", fields: [decidedById], references: [id])
+  payouts             Transaction[]
 
   @@index([organisationId, status])
   @@index([organisationId, membershipId])

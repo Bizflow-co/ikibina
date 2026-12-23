@@ -122,6 +122,7 @@ async function seedGroup1(tx: Tx, passwordHash: string, superAdminId: string) {
       loanRateBp: MONTHLY_RATE_BP,
       monthlySaving: 50_000,
       lateSavingAmande: 2_000,
+      loanAmandeRateBp: 500,
       createdById: chairmanId,
     },
   });
@@ -329,6 +330,7 @@ async function seedGroup2(tx: Tx, passwordHash: string, superAdminId: string, sh
       loanRateBp: 500,
       monthlySaving: 20_000,
       lateSavingAmande: 1_000,
+      loanAmandeRateBp: 500,
       createdById: chairmanId,
     },
   });

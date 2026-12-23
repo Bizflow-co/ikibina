@@ -6,7 +6,12 @@ import { PrismaClient } from "@/generated/prisma/client";
 function createClient() {
   const connectionString = process.env["DATABASE_URL"];
   if (!connectionString) throw new Error("DATABASE_URL is missing in .env");
-  return new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+  return new PrismaClient({
+    adapter: new PrismaPg({ connectionString }),
+    // The database is far away and sleeps when idle, so the first query can be slow.
+    // A transaction that runs out of time is rolled back in full, never half saved.
+    transactionOptions: { maxWait: 10_000, timeout: 20_000 },
+  });
 }
 
 // In development Next.js reloads files often. Keeping the client on globalThis

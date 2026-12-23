@@ -22,6 +22,8 @@ async function OrgSidebar({ params }: { params: Promise<{ code: string }> }) {
         { href: base, label: en.nav.overview, icon: "home", exact: true },
         { href: `${base}/members`, label: en.nav.members, icon: "users", count: activeMembers },
         { href: `${base}/transactions`, label: en.nav.transactions, icon: "list" },
+        { href: `${base}/loans`, label: en.nav.loans, icon: "bank" },
+        { href: `${base}/settings`, label: en.nav.settings, icon: "settings" },
       ]}
       accountLinks={[
         { href: "/orgs", label: en.nav.groups, icon: "grid" },

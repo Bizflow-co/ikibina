@@ -4,6 +4,11 @@
 //   balance  = base + interest - repayments this month
 // Unpaid interest stays in the balance, so it earns interest next month.
 // A negative balance is a credit. A repayment pays interest first, then principal.
+//
+// Loan amande (RULES.md question 1): in a month where the member owed money at the
+// start (balance above 0), got no new loan and repaid nothing, amande is
+// round(base x amande rate). It is a separate charge: it is not added to the loan
+// balance, and only amande actually paid counts as profit.
 import { assertNonNegative, assertRwf, percentOf } from "./round";
 
 export interface LoanMonthInput {
@@ -13,6 +18,8 @@ export interface LoanMonthInput {
   repayments: number;
   /** Monthly interest rate in basis points for this month (500 = 5%). */
   rateBp: number;
+  /** Loan amande rate in basis points for this month. 0 or missing = no loan amande. */
+  amandeRateBp?: number;
 }
 
 export interface LoanOpening {
@@ -35,6 +42,8 @@ export interface LoanMonthResult {
   interestOwed: number;
   /** balance - interestOwed. Negative = credit. */
   principalOwed: number;
+  /** Loan amande charged for this month (not part of the balance). */
+  amande: number;
 }
 
 export interface LoanTotals {
@@ -45,6 +54,8 @@ export interface LoanTotals {
   interestOwed: number;
   principalOwed: number;
   balance: number;
+  /** Loan amande charged over all months (not part of the balance). */
+  amandeCharged: number;
 }
 
 export interface LoanLedger {
@@ -72,14 +83,20 @@ export function runLoanLedger(
     interestOwed,
     principalOwed: balance - interestOwed,
     balance,
+    amandeCharged: 0,
   };
 
   const results = months.map((m, i): LoanMonthResult => {
     assertNonNegative(m.loansOut, `month ${i + 1} loans`);
     assertNonNegative(m.repayments, `month ${i + 1} repayments`);
     assertNonNegative(m.rateBp, `month ${i + 1} rate`);
+    const amandeRateBp = m.amandeRateBp ?? 0;
+    assertNonNegative(amandeRateBp, `month ${i + 1} amande rate`);
 
+    const owedAtStart = balance > 0;
     const base = balance + m.loansOut;
+    const amande =
+      owedAtStart && m.loansOut === 0 && m.repayments === 0 && amandeRateBp > 0 ? percentOf(base, amandeRateBp) : 0;
     const interest = base > 0 ? percentOf(base, m.rateBp) : 0;
     interestOwed += interest;
 
@@ -93,6 +110,7 @@ export function runLoanLedger(
     totals.repaid += m.repayments;
     totals.interestCharged += interest;
     totals.interestPaid += interestPaid;
+    totals.amandeCharged += amande;
 
     return {
       loansOut: m.loansOut,
@@ -104,6 +122,7 @@ export function runLoanLedger(
       balance,
       interestOwed,
       principalOwed: balance - interestOwed,
+      amande,
     };
   });
 
