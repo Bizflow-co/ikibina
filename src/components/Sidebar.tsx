@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { en } from "@/messages/en";
 import { initials } from "@/lib/format";
-import { BankIcon, ChartIcon, CloseIcon, CoinsIcon, GlobeIcon, GridIcon, HomeIcon, ListIcon, MenuIcon, SettingsIcon, UsersIcon } from "./icons";
+import { BankIcon, ChartIcon, CloseIcon, CoinsIcon, GlobeIcon, GridIcon, HomeIcon, ListIcon, LockIcon, MenuIcon, SettingsIcon, UsersIcon } from "./icons";
 import styles from "./Sidebar.module.css";
 
 const t = en.nav;
@@ -22,6 +22,7 @@ const ICONS = {
   settings: SettingsIcon,
   coins: CoinsIcon,
   globe: GlobeIcon,
+  lock: LockIcon,
 };
 
 export interface SidebarLink {

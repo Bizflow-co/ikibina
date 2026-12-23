@@ -510,19 +510,34 @@ model LoanRequest {
 
 /// Each member's part of the profit, saved when a cycle closes.
 model ProfitShare {
-  id             String   @id @default(cuid())
-  organisationId String
-  cycleId        String
-  membershipId   String
-  finalShares    Int
+  id              String   @id @default(cuid())
+  organisationId  String
+  cycleId         String
+  membershipId    String
+  finalShares     Int
   /// Share of net profit, before deductions.
-  profitAmount   Int
+  profitAmount    Int
   /// Deductions such as the social fund, listed separately (RULES.md §4).
-  deductions     Int      @default(0)
-  deductionNote  String?
-  /// profitAmount - deductions.
-  netPayout      Int
-  createdAt      DateTime @default(now())
+  deductions      Int      @default(0)
+  deductionNote   String?
+  /// Cash the member receives: savingsPaid + profitAmount - fromProfit + credit.
+  netPayout       Int
+  /// Step 7 cycle close (RULES.md question 5): debt at the end of the cycle.
+  amandeDebt      Int      @default(0)
+  interestDebt    Int      @default(0)
+  principalDebt   Int      @default(0)
+  /// Debt taken off the profit share, then off savings. deductions = fromProfit + fromSavings.
+  fromProfit      Int      @default(0)
+  fromSavings     Int      @default(0)
+  /// Savings given back: finalShares - fromSavings.
+  savingsPaid     Int      @default(0)
+  /// A loan credit (overpayment) paid back.
+  credit          Int      @default(0)
+  /// Debt carried into the next cycle: loan (with its interest part) and amande.
+  carriedLoan     Int      @default(0)
+  carriedInterest Int      @default(0)
+  carriedAmande   Int      @default(0)
+  createdAt       DateTime @default(now())
 
   organisation Organisation  @relation(fields: [organisationId], references: [id])
   cycle        Cycle         @relation(fields: [cycleId], references: [id])

@@ -38,6 +38,9 @@ export interface NewRecord {
   status: TransactionStatus;
   loanRequestId?: string | null;
   penaltyId?: string | null;
+  profitShareId?: string | null;
+  /** A profit payout may go to a member who has left the group. */
+  allowFormerMember?: boolean;
 }
 
 export async function insertRecord(tx: Tx, ctx: MembershipContext, r: NewRecord) {
@@ -51,7 +54,7 @@ export async function insertRecord(tx: Tx, ctx: MembershipContext, r: NewRecord)
   if (!dateInPeriod(r.date, period)) throw new FieldError("date", t.errors.date);
   if (r.membershipId) {
     const member = await tx.membership.findFirst({
-      where: { id: r.membershipId, organisationId: orgId, status: "ACTIVE" },
+      where: { id: r.membershipId, organisationId: orgId, ...(r.allowFormerMember ? {} : { status: "ACTIVE" as const }) },
       select: { id: true },
     });
     if (!member) throw new FieldError("member", t.errors.member);
@@ -75,6 +78,7 @@ export async function insertRecord(tx: Tx, ctx: MembershipContext, r: NewRecord)
       idempotencyKey: r.idempotencyKey,
       loanRequestId: r.loanRequestId ?? null,
       penaltyId: r.penaltyId ?? null,
+      profitShareId: r.profitShareId ?? null,
     },
   });
   await tx.auditLog.create({
